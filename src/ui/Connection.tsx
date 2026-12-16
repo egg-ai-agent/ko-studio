@@ -69,7 +69,7 @@ export function Guide({ close }: { close: () => void }) {
     <h2>Quick guide</h2>
     <h3>Try a pad</h3>
     <p>Press a pad to see its note in the display. With no MIDI output, events are marked
-      <b> SIM</b> and stay in this browser. The graphic responds to notes. There’s no browser audio.</p>
+      <b> SIM</b> and stay in this browser. The graphic responds to notes. USB monitoring is separate. Choose Find audio, check both devices and click Monitor.</p>
     <h3>Connect your K.O. II</h3>
     <p>Stop recording and sampling, exit Keys mode and lower the volume. Connect by USB-C,
       choose <b>Connect MIDI</b> in desktop Chrome and allow MIDI. Check both ports.

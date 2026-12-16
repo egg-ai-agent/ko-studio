@@ -1,3 +1,4 @@
+import { AudioStrip } from './ui/AudioStrip.tsx'
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MidiSession } from './midi/session.ts'
@@ -51,6 +52,7 @@ function App() {
       session.releaseAll()
       setGuide(true)
     }}/>
+    <AudioStrip/>
     <section className="deck" aria-label="MIDI controls">
       <Display state={state} />
       <div className="dials">

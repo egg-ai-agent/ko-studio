@@ -20,7 +20,7 @@ binds to loopback. Once dependencies are installed, no internet connection,
 external service or account is needed. Nothing is stored between page loads.
 
 1. Try a pad before connecting. **SIM** shows the bytes the app would send.
-   Preview is silent. The graphic responds to notes and velocity.
+   Pad preview is silent. The graphic responds to notes and velocity.
 2. Turn down the listening level. Stop recording, sampling and playback on
    the K.O. II. Exit Keys mode and connect by USB-C.
 3. Click **Connect MIDI**, allow access and check the input and output
@@ -30,6 +30,8 @@ external service or account is needed. Nothing is stored between page loads.
    performance instructions. Audio follows its own route.
 5. Click **Disconnect** to release held app notes and close the ports.
    See the [hardware check](docs/hardware-check.md) for the full test.
+
+See [Live USB monitoring](docs/audio.md) to hear the EP-133 through the Mac independently of MIDI.
 
 ## Controls
 
