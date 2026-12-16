@@ -1,0 +1,471 @@
+:root {
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  color: #262624;
+  background: #deddd7;
+  --paper: #f3f2ed;
+  --ink: #262624;
+  --orange: #ff5924;
+  --dim: #696964;
+  --line: #cac9c2;
+  --mono: "SFMono-Regular", Menlo, Consolas, monospace;
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box }
+body {
+  min-height: 100vh;
+  margin: 0;
+  padding: clamp(14px, 3.5vh, 50px) 4vw;
+  background: linear-gradient(150deg, #e6e5e0, #d8d7d0);
+}
+button, select { color: inherit; font: inherit; cursor: pointer; border: 0; background: none; padding: 0 }
+button, .dial { -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 7px }
+button, select, [tabindex] { outline-offset: 3px }
+:focus-visible { outline: 2px solid #bd3a0c }
+h1,h2,h3,p { margin: 0 }
+svg { display: block; flex-shrink: 0 }
+main {
+  --inset: clamp(18px, 2.55vw, 38px);
+  max-width: 1260px;
+  margin: auto;
+  background: linear-gradient(125deg, #f7f6f1, #efeee8);
+  padding: 0 var(--inset) var(--inset);
+  border-radius: 21px;
+  border: 1px solid #bebeb7;
+  box-shadow: inset 0 2px 2px white, 0 3px 0 #c8c7c1, 0 4px 1px #b4b3ac,
+    0 8px 13px #342f2412, 0 24px 46px #302b2110;
+}
+header, .brand, .status, .deck, .dials, .display, .routes, .legend, .monitor-tools, h2 {
+  display: flex;
+  align-items: center;
+}
+header { min-height: 85px; gap: 20px }
+.brand { gap: 11px }
+h1 { font-size: 33px; font-weight: 700; letter-spacing: -1.8px; white-space: nowrap }
+.model, .dial-label, .screen-label, .lights, .bank-heading small, .columns, .routes label, h3 {
+  font: 600 12px var(--mono);
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.model { border-left: 1px solid var(--line); color: var(--dim); padding: 4px 0 4px 19px; font-size: 13px }
+.status { margin-left: auto; gap: 9px; font-size: 14px; font-weight: 500; color: #5d5d58 }
+.status i, .lights i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: #a3a39d;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px #12121152, 0 1px 1px #fff;
+}
+.status.live i { background: #44964b }
+.connect {
+  background: var(--orange);
+  font-weight: 600;
+  font-size: 14px;
+  border-radius: 8px;
+  box-shadow: inset 0 1px 1px #ffffff52, 0 2px 0 #bc4017, 0 3px 4px #42241722;
+  min-height: 39px;
+  padding: 0 17px;
+  gap: 9px;
+  color: #211d19;
+}
+.connect.connected { background: #383835; color: white; box-shadow: 0 2px #151513 }
+.connect:hover { filter: brightness(1.07) }
+.connect:active { transform: translateY(2px); box-shadow: inset 0 1px 3px #0003 }
+.help { width: 30px; height: 36px; color: #5e5e59 }
+.help:hover, .monitor-tools button:hover, .filter:hover { color: #111 }
+.routes, [role=alert] {
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  padding: 12px 0;
+}
+.routes label { font-size: 11px; color: var(--dim) }
+.routes select {
+  margin-left: 9px;
+  font: 500 13px "Helvetica Neue", sans-serif;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fbfaf6;
+  padding: 6px;
+  max-width: 220px;
+}
+[role=alert] { color: #a13304; font-weight: 500 }
+.deck {
+  justify-content: space-between;
+  gap: clamp(18px, 3.1vw, 51px);
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--line);
+}
+.display {
+  flex: 1;
+  min-width: 0;
+  height: clamp(120px, 14vh, 154px);
+  border: 3px solid #262624;
+  border-radius: 12px;
+  padding: 0 clamp(20px, 2.1vw, 32px);
+  background: linear-gradient(165deg, #282928 0%, #1c1d1d 62%, #202120);
+  color: #ff692e;
+  box-shadow: inset 0 3px 5px #000b, inset 0 0 0 1px #0a0b0a, 0 2px 1px white, 0 -1px 2px #0005;
+  gap: 4%;
+}
+.readout { width: clamp(156px, 15.5vw, 224px); flex: none }
+.matrix { width: 100%; display: block; filter: drop-shadow(0 0 5px #ff4a0038) }
+.screen-label {
+  font-size: 11px;
+  margin-top: 13px;
+  color: #c5c6be;
+  letter-spacing: .095em;
+  white-space: nowrap;
+}
+.scope {
+  position: relative;
+  flex: 1;
+  height: 75%;
+  background: radial-gradient(#ffffff2d .78px, transparent 1px) center / 10px 10px;
+}
+.scope::before, .scope::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(to right, #ffffff38 0 1px, transparent 1px 10%);
+}
+.scope::before { top: 0 }
+.scope::after { bottom: 0 }
+.signal { width: 100%; height: 100%; filter: drop-shadow(0 0 3px #ff641633); animation: hit .19s ease-out }
+@keyframes hit { from { transform: scaleY(.48); filter: brightness(1.8) } }
+.lights {
+  display: grid;
+  gap: 16px;
+  color: #c9c9be;
+  font-size: 11px;
+  padding: 6px 0 6px 4%;
+  border-left: 1px solid #ffffff2b;
+}
+.lights div { display: flex; align-items: center; gap: 9px }
+.lights i { background: #535450; box-shadow: inset 0 2px 3px #0008, 0 0 0 2px #171715 }
+.lights .ready i { background: #75ce81 }
+.lights .flash { animation: flash .25s ease-out }
+@keyframes flash { from { background: #fff; box-shadow: 0 0 7px #9ff899 } }
+.dials { gap: clamp(17px, 2.4vw, 34px); padding-right: .6vw }
+.dial { touch-action: none; cursor: ns-resize; text-align: center; border-radius: 10px }
+.dial-face { position: relative; width: 90px; margin: 0 auto }
+.dial-face svg { width: 100%; color: #747570 }
+.knob, .knob > div {
+  position: absolute;
+  border-radius: 50%;
+}
+.knob {
+  inset: 13%;
+  background: repeating-conic-gradient(#262623 0deg 2deg, #111 2deg 4deg);
+  box-shadow: 0 1px 0 #10100f, 0 3px 3px #0005, 0 6px 9px #28282140;
+}
+.knob > div {
+  inset: 1px 2px 4px;
+  background: linear-gradient(#414240,#282926);
+  box-shadow: inset 0 1px 1px #ffffff55, inset 0 -1px 1px #0004;
+}
+.knob > div::after {
+  content: "";
+  position: absolute;
+  background: #f7f6f1;
+  width: 4px;
+  height: 32%;
+  border-radius: 2px;
+  left: calc(50% - 2px);
+  top: 6%;
+}
+.dial + .dial .knob {
+  background: repeating-conic-gradient(#df4714 0deg 2deg, #ae360e 2deg 4deg);
+  box-shadow: 0 1px 0 #9f320d, 0 3px 3px #58210c52, 0 6px 9px #65331d38;
+}
+.dial + .dial .knob > div { background: linear-gradient(#ff753e,#ff521a) }
+.dial + .dial .knob > div::after { background: #2b2521 }
+.dial-label { letter-spacing: .015em; font-size: 11px; margin-top: 3px }
+.dial-label strong { font-size: 14px; padding-left: 3px }
+.banks {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(20px, 2.7vw, 40px);
+  margin: 21px 0 0;
+}
+.bank { position: relative }
+.bank-heading {
+  width: 100%;
+  gap: 9px;
+  font-size: 15px;
+  letter-spacing: -.3px;
+  font-weight: 600;
+  margin-bottom: 13px;
+}
+.bank-heading b {
+  display: grid;
+  place-items: center;
+  height: 28px;
+  width: 28px;
+  border-radius: 6px;
+  background: #333431;
+  color: #fafaf6;
+  font-size: 17px;
+  transition: background .15s;
+}
+.bank-heading[aria-pressed=true] b { background: var(--orange); color: #221e19 }
+.bank-heading:hover b { box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px #aaa }
+.bank-heading svg { color: #cf420d }
+.bank-heading small { font-weight: 500; font-size: 12px; color: var(--dim); margin-left: auto }
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px 8px;
+}
+.pad {
+  position: relative;
+  height: clamp(54px, min(5.3vw, 7.6vh), 79px);
+  background: linear-gradient(163deg, #fffefa 0%, #f8f7f2 63%, #f3f2ed 100%);
+  border: 1px solid #c9c8c1;
+  border-radius: 10px;
+  box-shadow: 0 3px #cac9c2, 0 4px 0 0 #a4a39c, 0 5px 5px #24211b28, inset 0 2px 2px #fff;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1;
+  color: #2c2c29;
+  touch-action: none;
+  transition: transform 50ms, box-shadow 50ms;
+}
+.pad small {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font: 500 11px var(--mono);
+  color: var(--dim);
+}
+.pad:nth-last-child(-n + 3) {
+  background: linear-gradient(155deg, #474845, #353633);
+  color: #fafaf7;
+  border-color: #2b2c28;
+  box-shadow: 0 3px #252622,0 4px 0 #171815,0 5px 5px #25211b3b,inset 0 1px 1px #ffffff38;
+}
+.pad:nth-last-child(-n + 3) small { color: #c3c3bd }
+.pad:nth-last-child(3) span { font-size: 13px }
+@media (hover:hover) {
+  .pad:hover { border-color: #a5a49e; filter: brightness(1.035) }
+}
+.pad.held, .pad:active {
+  background: #ff692e;
+  color: #231c19;
+  border-color: #d34c13;
+  transform: translateY(3px);
+  box-shadow: 0 1px #a0350b, inset 0 1px 4px #9b280733, 0 0 12px #fa712433;
+}
+.pad.held small, .pad:active small { color: #492212 }
+.legend {
+  margin: 22px 0 16px;
+  color: var(--dim);
+  font-size: 12px;
+  gap: 10px;
+}
+.legend b { font: 600 12px var(--mono); color: #484944; margin-right: 3px }
+.legend span + span { border-left: 1px solid var(--line); padding-left: 15px; margin-left: 5px }
+.labels {
+  margin-left: auto;
+  padding: 2px;
+  display: flex;
+  background: #e2e1da;
+  border-radius: 7px;
+  box-shadow: inset 0 1px 2px #0001;
+}
+.labels button { font-size: 12px; font-weight: 500; padding: 5px 12px; border-radius: 5px }
+.labels [aria-pressed=true] { background: #fbfaf6; color: #292a27; box-shadow: 0 1px 3px #0002 }
+.monitor { border-top: 1px solid #c6c5bd }
+.monitor-tools { gap: 18px; color: #555650; font-size: 13px; font-weight: 500; min-height: 59px }
+h2 { letter-spacing: -.5px; font-size: 18px; gap: 10px; color: var(--ink) }
+h2 svg { color: #ef501a }
+.monitor-tools h2 { margin-right: auto }
+.monitor-tools button { min-height: 32px }
+.monitor-tools button[aria-pressed=true] { color: #b0380e }
+.filter { position: relative }
+.filter select {
+  appearance: none;
+  background: #faf9f45e;
+  padding: 6px 27px 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+}
+.filter svg { position: absolute; top: 50%; right: 7px; transform: translateY(-50%); pointer-events: none }
+.collapse { border-left: 1px solid var(--line); padding-left: 15px }
+.collapse.closed svg { transform: rotate(-90deg) }
+.log {
+  position: relative;
+  max-height: 208px;
+  overflow: auto;
+  overflow-anchor: none;
+  background: #e9e8e2;
+  box-shadow: inset 0 1px 3px #50492d17;
+  border: 1px solid #cecdc5;
+  border-radius: 10px;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1.35fr .65fr 1.55fr .65fr 1fr 1.3fr .65fr 1fr;
+  min-width: 735px;
+  min-height: 32px;
+  align-items: center;
+  padding: 0 18px;
+  border-bottom: 1px solid #d7d6cf;
+  font: 12px var(--mono);
+}
+.row time { color: #64645d }
+.row b { color: #69675f }
+.row .IN { color: #247449 }
+.row .OUT { color: #b1380c }
+.columns {
+  position: sticky;
+  top: 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: #64645e;
+  background: #e4e3dc;
+  z-index: 1;
+}
+.waiting {
+  display: grid;
+  place-items: center;
+  min-height: 66px;
+  font: 12px var(--mono);
+  color: #6d6d67;
+  position: sticky;
+  left: 0;
+}
+dialog {
+  width: min(465px, 92vw);
+  border-radius: 16px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 8px 45px #0003;
+  border: 0;
+  padding: 28px;
+}
+dialog::backdrop { background: #191a1770 }
+dialog h2 { font-size: 25px; margin-bottom: 16px }
+dialog h3 { color: #b33b12; margin-top: 18px }
+dialog p { font-size: 15px; line-height: 1.5; margin-top: 6px }
+.close { position: absolute; top: 20px; right: 20px; width: 35px; height: 35px }
+
+@media (max-width: 1080px) {
+  body { padding: 18px 2vw 28px }
+  .keys { gap: 9px 6px }
+  .pad { font-size: 21px; border-radius: 8px }
+  .pad small { font-size: 10px; right: 5px; bottom: 5px }
+  .bank-heading { gap: 6px; font-size: 14px }
+  .bank-heading small { font-size: 11px }
+  .banks { gap: 2.2vw }
+  .dial-face { width: 79px }
+  .dial-label { font-size: 10px }
+  .dial-label strong { font-size: 12px }
+  .screen-label { font-size: 10px; letter-spacing: .035em }
+  .display { height: 114px }
+}
+@media (max-width: 860px) {
+  .model { display: none }
+  .banks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 23px 4vw }
+  .pad { height: 58px; font-size: 22px }
+  .pad small { right: 8px; bottom: 6px; font-size: 11px }
+  .keys { gap: 10px 8px }
+  .deck { padding-bottom: 17px; gap: 16px }
+  .display { padding: 0 16px }
+  .lights { padding-left: 8px }
+  .dials { gap: 13px; padding: 0 }
+  .row { font-size: 11px; padding: 0 10px; min-width: 680px }
+}
+@media (max-width: 680px) {
+  body { padding: 0; background: var(--paper) }
+  main { --inset: 16px; border-radius: 0; border: none; min-height: 100vh; box-shadow: none }
+  header { min-height: 68px; gap: 10px }
+  .brand { gap: 7px }
+  .brand img { width: 28px }
+  h1 { font-size: 25px; letter-spacing: -1.3px }
+  .status { font-size: 12px; gap: 5px }
+  .connect { min-height: 35px; font-size: 12px; padding: 0 10px; gap: 5px }
+  .connect svg { width: 16px }
+  .help { width: 23px }
+  .deck { gap: 12px; padding-bottom: 10px; flex-wrap: wrap }
+  .display { height: 96px; flex-basis: 100%; padding: 0 14px }
+  .readout { width: 136px }
+  .scope { height: 70% }
+  .screen-label { font-size: 9px; margin-top: 9px }
+  .lights { font-size: 10px; gap: 11px }
+  .lights div { gap: 6px }
+  .lights i { width: 7px; height: 7px }
+  .dials { width: 100%; justify-content: space-around; gap: 0 }
+  .dial { display: flex; align-items: center; gap: 8px; text-align: left }
+  .dial-face { width: 58px }
+  .dial-label { margin: 0 }
+  .dial-label strong { display: block; padding: 0; margin-top: 3px; font-size: 16px }
+  .banks { margin-top: 13px; gap: 19px 16px }
+  .bank-heading { margin-bottom: 9px; gap: 5px; font-size: 13px }
+  .bank-heading b { width: 23px; height: 23px; font-size: 15px; border-radius: 5px }
+  .bank-heading small { font-size: 10px }
+  .bank-heading svg { width: 16px }
+  .keys { gap: 9px 6px }
+  .pad { height: clamp(46px, 10vw, 55px); font-size: 19px; padding-bottom: 7px; border-radius: 7px }
+  .pad small { font-size: 9px; bottom: 3px; right: 4px }
+  .pad svg { width: 18px }
+  .legend { font-size: 11px; margin: 17px 0 10px; gap: 6px }
+  .legend span + span { padding-left: 7px; margin-left: 0 }
+  .legend b { font-size: 11px; margin-right: 0 }
+  .labels button { padding: 5px 7px; font-size: 11px }
+  h2 { font-size: 16px; gap: 6px }
+  .monitor-tools { gap: 12px; min-height: 52px }
+  .monitor-tools span { display: none }
+  .monitor-tools button { min-width: 23px }
+  .filter select { font-size: 12px; padding-left: 7px; padding-right: 20px }
+  .collapse { padding-left: 7px }
+  .row { min-width: 640px }
+}
+@media (max-width: 505px) {
+  .status { font-size: 0; gap: 0 }
+  .status i { width: 8px; height: 8px }
+  .legend > svg { display: none }
+}
+@media (max-width: 380px) {
+  main { --inset: 10px }
+  .banks { gap: 16px 12px }
+  .legend span { display: none }
+  .legend > svg { display: block }
+  .legend::before { content: "A–D / 0–9 . ↵"; font: 11px var(--mono) }
+  .monitor-tools { gap: 5px }
+  .monitor-tools h2 { font-size: 14px }
+  .bank-heading span { display: none }
+  .status { display: none }
+  .connect { margin-left: auto }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+
+@media (min-width: 861px) and (max-height: 880px) {
+  body { padding-block: 2vh }
+  main { padding-bottom: 2.8vh }
+  header { min-height: clamp(65px, 9vh, 78px) }
+  .deck { padding-bottom: 2vh }
+  .display { height: clamp(104px, 14vh, 122px) }
+  .dial-face { width: clamp(74px, 10.4vh, 89px) }
+  .banks { margin-top: 2vh }
+  .bank-heading { margin-bottom: 1.4vh }
+  .pad { height: clamp(49px, 7.3vh, 66px) }
+  .legend { margin: 2.3vh 0 1.5vh }
+  .monitor-tools { min-height: clamp(48px, 6.4vh, 56px) }
+  .waiting { min-height: 7vh }
+}
+@media (max-width: 355px) {
+  .connect { white-space: nowrap; padding-inline: 8px; font-size: 11px }
+  .brand { gap: 4px }
+  h1 { font-size: 23px }
+}

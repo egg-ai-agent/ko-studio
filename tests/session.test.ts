@@ -1,0 +1,191 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { MidiSession, historyLimit } from '../src/midi/session.ts'
+import type { Access, Input, Output } from '../src/midi/ports.ts'
+
+class FakePort implements Input, Output {
+  id: string
+  name: string
+  state: MIDIPortDeviceState = 'connected'
+  connection: MIDIPortConnectionState = 'closed'
+  onmidimessage: MIDIInput['onmidimessage'] = null
+  sent: number[][] = []
+  opens = 0
+
+  constructor(id: string, name = 'EP-133') {
+    this.id = id
+    this.name = name
+  }
+
+  async open() {
+    this.opens++
+    this.connection = 'open'
+    return this as unknown as MIDIPort
+  }
+  async close() {
+    this.connection = 'closed'
+    return this as unknown as MIDIPort
+  }
+  send(bytes: number[]) { this.sent.push(bytes) }
+  receive(...data: number[]) {
+    this.onmidimessage?.call(this as unknown as MIDIInput,
+      { data: new Uint8Array(data), timeStamp: 123 } as MIDIMessageEvent)
+  }
+}
+
+function setup() {
+  const session = new MidiSession()
+  const input = new FakePort('in')
+  const output = new FakePort('out')
+  const inputs = new Map([[input.id, input]])
+  const outputs = new Map([[output.id, output]])
+  const access: Access = { inputs, outputs, onstatechange: null }
+  const connect = () => session.connect(async () => access)
+  const change = async () => {
+    access.onstatechange?.call(access as MIDIAccess, {} as MIDIConnectionEvent)
+    await Promise.resolve()
+  }
+  return { session, input, output, inputs, outputs, access, connect, change }
+}
+
+test('preview is isolated from a later connection and never sends a delayed note', async () => {
+  const { session, output, connect } = setup()
+  session.press('tap', 39, 1, 127)
+  assert.equal(session.snapshot().history[0].flow, 'SIM')
+  await connect()
+  session.release('tap')
+  assert.deepEqual(output.sent, [])
+  assert.equal(session.snapshot().pressed.size, 0)
+})
+
+test('no probe, no echo, input is independent across channels and separate from held output', async () => {
+  const { session, input, output, connect } = setup()
+  await connect()
+  input.receive(0x90, 36, 121)
+  input.receive(0x91, 36, 22)
+  input.receive(0x90, 36, 0)
+  assert.equal(session.snapshot().lastNote?.timestamp, 123)
+  assert.ok(session.snapshot().incoming.has(36))
+  assert.deepEqual(output.sent, [])
+  session.press('1', 36, 16, 100)
+  input.receive(0x81, 36, 77)
+  assert.equal(session.snapshot().incoming.size, 0)
+  assert.ok(session.snapshot().pressed.has(36))
+  session.disconnect()
+  assert.deepEqual(output.sent, [[0x9f, 36, 100], [0x8f, 36, 0]])
+  assert.equal(input.onmidimessage, null)
+  assert.equal(output.connection, 'closed')
+})
+
+test('duplicate press sources, polyphony and route changes pair releases with the original port', async () => {
+  const { session, output, outputs, connect } = setup()
+  const next = new FakePort('other', 'Controller')
+  outputs.set(next.id, next)
+  await connect()
+  session.press('ptr', 39, 3, 100)
+  session.press('ptr', 39, 3, 100)
+  session.press('kbd', 39, 3, 117)
+  session.press('other', 39, 5, 100)
+  session.release('ptr')
+  assert.equal(output.sent.length, 2)
+  session.select('output', next.id)
+  await Promise.resolve()
+  session.releaseAll()
+  assert.deepEqual(output.sent, [[0x92,39,100],[0x94,39,100],[0x82,39,0],[0x84,39,0]])
+  assert.deepEqual(next.sent, [])
+  session.press('ptr', 39, 1, 1)
+  session.releaseAll()
+  assert.deepEqual(next.sent, [[0x90,39,1],[0x80,39,0]])
+})
+
+test('hot removal clears stale pads, reconnects same ID and never reroutes to another device', async () => {
+  const { session, input, output, inputs, outputs, connect, change } = setup()
+  await connect()
+  await change()
+  assert.equal(input.opens, 1)
+  input.receive(0x91, 48, 100)
+  session.press('ptr', 48, 2, 100)
+  input.state = output.state = 'disconnected'
+  outputs.set('second', new FakePort('second'))
+  await change()
+  assert.equal(input.onmidimessage, null)
+  assert.equal(session.snapshot().incoming.size + session.snapshot().pressed.size, 0)
+  assert.equal(session.snapshot().output.name, '')
+  assert.match(session.snapshot().error, /interrupted/)
+  const replacement = new FakePort('in')
+  inputs.set('in', replacement)
+  output.state = 'connected'
+  await change()
+  replacement.receive(0x90, 48, 1)
+  assert.ok(session.snapshot().incoming.has(48))
+  assert.equal(session.snapshot().output.name, 'EP-133')
+  session.release('ptr')
+  assert.equal(output.sent.length, 1)
+  assert.equal(output.opens, 2)
+})
+
+test('empty, ambiguous, disabled and manually selected routes', async () => {
+  const { session, input, inputs, output, outputs, connect, change } = setup()
+  inputs.clear()
+  outputs.set('second', new FakePort('second'))
+  await connect()
+  assert.equal(output.opens, 0)
+  assert.equal(session.snapshot().phase, 'enabled')
+  session.select('input', '')
+  session.select('output', output.id)
+  inputs.set(input.id, input)
+  await change()
+  assert.equal(input.opens, 0)
+  assert.equal(output.opens, 1)
+  session.select('input')
+  await change()
+  assert.equal(input.opens, 1)
+})
+
+test('disconnect invalidates unresolved access and pending port opens', async () => {
+  const { session, input, access, connect } = setup()
+  const deferred = Promise.withResolvers<Access>()
+  const request = session.connect(() => deferred.promise)
+  session.disconnect()
+  deferred.resolve(access)
+  await request
+  assert.equal(access.onstatechange, null)
+  const open = Promise.withResolvers<MIDIPort>()
+  input.open = () => open.promise
+  await connect()
+  session.disconnect()
+  input.connection = 'open'
+  open.resolve(input as unknown as MIDIPort)
+  await open.promise
+  assert.equal(input.connection, 'closed')
+  assert.equal(input.onmidimessage, null)
+})
+
+test('permission, open and transmission errors are surfaced and never recorded as sends', async () => {
+  const { session, input, output, connect } = setup()
+  await session.connect(async () => { throw new DOMException('Denied', 'SecurityError') })
+  assert.match(session.snapshot().error, /blocked/)
+  input.open = async () => { throw new Error('port busy') }
+  output.send = () => { throw new Error('lost') }
+  await connect()
+  await Promise.resolve()
+  assert.match(session.snapshot().input.error, /open/)
+  session.press('k', 72, 2, 111)
+  assert.match(session.snapshot().error, /interrupted/)
+  assert.equal(session.snapshot().history.length, 0)
+  assert.equal(session.snapshot().pressed.size, 0)
+})
+
+test('bounded diagnostics do not lose current note state under clock traffic', async () => {
+  const { session, input, connect } = setup()
+  await connect()
+  input.receive(0x90, 42, 70)
+  for (let i = 0; i < 1000; i++) input.receive(0xf8)
+  assert.equal(session.snapshot().history.length, historyLimit)
+  assert.equal(session.snapshot().lastNote?.note, 42)
+  session.clear()
+  assert.equal(session.snapshot().history.length, 0)
+  assert.ok(session.snapshot().incoming.has(42))
+  input.receive(0xb0, 123, 0)
+  assert.equal(session.snapshot().incoming.size, 0)
+})

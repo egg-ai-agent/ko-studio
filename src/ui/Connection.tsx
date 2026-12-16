@@ -1,0 +1,86 @@
+import { useEffect, useRef } from 'react'
+import type { MidiSession, SessionState } from '../midi/session.ts'
+import { Icon } from './Icon.tsx'
+
+interface ConnectionProps {
+  state: SessionState
+  session: MidiSession
+  openGuide: () => void
+}
+
+export function Connection({ state, session, openGuide }: ConnectionProps) {
+  const { phase, input, output } = state
+  const enabled = phase === 'enabled'
+  const pending = phase === 'requesting' || input.opening || output.opening
+  const status = pending ? 'Connecting…' : input.name && output.name ? 'Connected'
+    : input.name ? 'Input only' : output.name ? 'Output only'
+    : enabled ? 'Waiting for MIDI' : 'Disconnected'
+  const error = state.error || input.error || output.error
+  return <>
+    <header>
+      <div className="brand"><img src="/ko.svg" width="37" height="37" alt=""/>
+        <h1>KO Studio</h1>
+      </div>
+      <span className="model">EP-133 K.O. II</span>
+      <div className={'status' + (input.name || output.name ? ' live' : '')} role="status">
+        <i/>{status}
+      </div>
+      <button className={'connect' + (enabled ? ' connected' : '')}
+        onClick={event => {
+          // Leave Enter available as a pad after a pointer-initiated connection.
+          if (event.detail) event.currentTarget.blur()
+          if (phase === 'idle') void session.connect()
+          else session.disconnect()
+        }}>
+        <Icon name={enabled ? 'plug' : 'midi'} size={19}/>
+        {enabled ? 'Disconnect' : pending ? 'Cancel' : 'Connect MIDI'}
+      </button>
+      <button className="help" aria-label="Quick guide" title="Quick guide" onClick={openGuide}>
+        <Icon name="help" size={23}/>
+      </button>
+    </header>
+    {enabled && <section className="routes" aria-label="MIDI ports">
+      {(['input', 'output'] as const).map(direction => {
+        const { choices, selected } = state[direction]
+        const missing = selected && !choices.some(c => c.id === selected)
+        return <label key={direction}>MIDI {direction}
+          <select value={selected ?? 'auto'} onChange={event =>
+            session.select(direction, event.target.value === 'auto' ? undefined : event.target.value)}>
+            <option value="auto">Auto · EP-133</option>
+            <option value="">Off</option>
+            {missing && <option value={selected}>Offline · waiting for port</option>}
+            {choices.map((port, i) =>
+              <option value={port.id} key={port.id}>
+                {port.name}{choices.filter(p => p.name === port.name).length > 1 ? ' (' + (i + 1) + ')' : ''}
+              </option>)}
+          </select></label>
+      })}
+      {!output.name && <span>Preview only · no MIDI sent</span>}
+    </section>}
+    {error && <div role="alert">{error}</div>}
+  </>
+}
+
+export function Guide({ close }: { close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => { ref.current?.showModal() }, [])
+  return <dialog ref={ref} aria-label="Quick guide" onClose={close}>
+    <button className="close" onClick={() => ref.current?.close()} aria-label="Close guide"><Icon name="close"/></button>
+    <h2>Quick guide</h2>
+    <h3>Try a pad</h3>
+    <p>Press a pad to see its note in the display. With no MIDI output, events are marked
+      <b> SIM</b> and stay in this browser. The graphic responds to notes. There’s no browser audio.</p>
+    <h3>Connect your K.O. II</h3>
+    <p>Stop recording and sampling, exit Keys mode and lower the volume. Connect by USB-C,
+      choose <b>Connect MIDI</b> in desktop Chrome and allow MIDI. Check both ports.
+      Listen through the sampler or your usual audio setup. Start with a pad you can hear on the device and match its incoming velocity.</p>
+    <p>The map assumes standard pads on the system channel. Custom pad channels and Keys mode can
+      change what plays. IN shows received data. OUT means the browser accepted a send.</p>
+    <h3>Play from the keyboard</h3>
+    <p>Choose a group with A–D or its heading. Use 0–9, period and Enter to play.
+      When a button has focus, Enter activates it. Esc releases held app notes.</p>
+    <h3>Channel and velocity</h3>
+    <p>Channel selects the MIDI destination within the port. Velocity sets how hard the note
+      hits, from 1 to 127. Drag a dial up or down, use the arrow keys or double-click to reset.</p>
+  </dialog>
+}
