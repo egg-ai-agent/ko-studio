@@ -1,0 +1,77 @@
+# Timing and synchronisation
+
+The transport uses a replaceable monotonic clock. Each deadline equals the
+anchor time plus the integer pulse offset times 60,000 / BPM / 24. The grid
+has 96 internal ticks per quarter, four beats per bar, four sixteenths per
+beat and six MIDI clocks per sixteenth. Swing is 50–70% of an eighth-note
+pair. At 60%, the second sixteenth starts 60% through the pair. Beat and
+bar boundaries stay fixed. Tempo changes preserve the committed window and
+change the slope at the next unsent pulse.
+
+A self-scheduling 10 ms wakeup fills a 42 ms window. Timestamped Web MIDI
+and Web Audio deadlines carry the timing. Rendering reads positions.
+Expired attacks are dropped. A gap over 250 ms stops the internal transport.
+Backgrounding the workstation stops playback. The first new attack normally
+has 32 ms lead. [Web Audio scheduling](https://web.dev/articles/audio-scheduling),
+[performance.now](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now)
+and [Web MIDI send](https://developer.mozilla.org/en-US/docs/Web/API/MIDIOutput/send)
+explain these clocks.
+
+**Stop and panic.** Stop invalidates the pump and unsent work. Use
+[MIDIOutput.clear](https://developer.mozilla.org/en-US/docs/Web/API/MIDIOutput/clear)
+where present. It was absent on this Mac in Chrome 159. Already submitted
+notes or pulses may consequently sound for up to one lookahead window.
+Follow queued attacks with releases and drain the old timestamps before
+restarting. Held live notes are paired by channel and pitch. The first
+software owner wins a collision. An incoming held pitch suppresses a new
+sequenced attack on its channel. External MIDI cannot be recalled. A
+physical disconnect makes releases impossible.
+
+## Modes
+
+- **Studio notes** sends notes only. Use 100 for hardware clock off.
+- **Studio master** requires explicit selection and an output. Use 101
+  for clock input. The app sends F8 at 24 pulses per quarter note. It
+  deliberately sends no Start, Stop or Continue. Hardware playback, if
+  manually started, layers its own pattern with these notes. Stop it on
+  the device. Use an empty hardware pattern to avoid doubled hits.
+- **Hardware master** uses setting 102 and requires MIDI input. Press
+  Play in Studio to arm, then start the hardware. The first clock is the
+  local downbeat. Each sixth pulse advances one step. No clock is returned.
+  A rolling 24-interval mean estimates BPM. RMS interval deviation below
+  2.5 ms after 12 intervals is labelled stable. After 500 ms without a pulse,
+  a 10 s initial wait, or an incoming Stop, press Play again to re-arm.
+  Clock alone cannot identify the intended bar if joining mid-pattern.
+
+Keep MIDI thru off (130). Clock-only settings are described in the
+[system guide](https://teenage.engineering/guides/ep-133/system).
+The [hardware overview](https://teenage.engineering/guides/ep-133/hardware-overview)
+mentions USB transport. The [MIDI Association](https://midi.org/summary-of-midi-1-0-messages)
+defines FA, FB and FC. Device-specific Start, Continue and Stop behaviour
+has not been individually verified. No outbound transport controls are enabled.
+
+## Benchmark · 16 December 2026
+
+Chrome 159 on the Mac mini, 126 BPM. For each run the actual TypeScript
+transport timestamped 768 F8 messages (eight bars, about 15.24 s) to a
+dedicated virtual CoreMIDI destination. No physical output. The receiver
+logged packet host timestamps and callback receipt via AudioGetCurrentHostTime.
+The loaded run redrew 96 buttons and occupied the main thread for at least
+7 ms per animation frame, 944 frames. The idle run used no such loop.
+
+Expected interval was 19.841270 ms. Error for pulse i is elapsed time
+since pulse zero minus i times the exact interval. Drift is final signed
+error. Jitter is RMS deviation of consecutive intervals from ideal.
+All values below are milliseconds.
+
+| Run and observation | p95 absolute error | Max absolute error | RMS jitter | Drift |
+| --- | ---: | ---: | ---: | ---: |
+| Planned, both runs | <0.000001 | <0.000001 | <0.000001 | <0.000001 |
+| CoreMIDI packet timestamp, both | 0.00094 | 0.00098 | 0.00044 | −0.00097 |
+| Virtual callback, idle | 0.0396 | 0.1083 | 0.0193 | +0.0332 |
+| Virtual callback, loaded | 0.0452 | 0.0520 | 0.0241 | −0.0316 |
+
+Smallest submission leads were 30.36 and 21.64 ms respectively. Relative
+errors exclude fixed delay. These are individual runs, not worst-case bounds.
+No USB packet arrival at the EP-133, audible onset or audio round-trip
+latency is implied. A deterministic ten-minute test also checks the schedule.

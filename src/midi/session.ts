@@ -16,6 +16,12 @@ interface Voice {
   port?: Output
 }
 
+interface Gate extends Voice {
+  start: number
+  end: number
+  queuedOff: boolean
+}
+
 export const historyLimit = 160
 
 export class MidiSession {
@@ -28,19 +34,31 @@ export class MidiSession {
   private sequence = 0
   private held = new Map<string, Voice>()
   private received = new Map<number, number>()
+  private scheduled: Gate[] = []
+  private clockCount = 0
+  private latestDeadline = 0
+  private drain = 0
+  get readyAt() { return this.drain }
+  onInput: (entry: Entry, status: number) => void = () => {}
+  onRouteChange: () => void = () => {}
   private listeners = new Set<() => void>()
 
   private input = new Route<Input>(this.notify.bind(this), port => {
     port.onmidimessage = null
     this.received.clear()
+    this.onRouteChange()
   }, port => {
     port.onmidimessage = ({ data, timeStamp }) => {
       if (port === this.input.current && data?.length) this.record('IN', data, timeStamp)
     }
   })
 
-  private output = new Route<Output>(this.notify.bind(this), () => this.releaseAll(), () => {
-    this.releaseAll()
+  private output = new Route<Output>(this.notify.bind(this), port => {
+    this.panic(port)
+    this.onRouteChange()
+  }, () => {
+    this.panic()
+    this.onRouteChange()
     this.error = ''
   })
 
@@ -92,7 +110,8 @@ export class MidiSession {
     this.access = undefined
     this.phase = 'idle'
     this.error = ''
-    this.releaseAll()
+    this.panic()
+    this.onRouteChange()
     this.input.disconnect()
     this.output.disconnect()
     this.notify()
@@ -129,26 +148,80 @@ export class MidiSession {
         }
       }
     }
-    this.notify()
+    if (flow === 'IN') this.onInput(entry, data[0])
+    if (data[0] !== 0xf8 || ++this.clockCount % 24 === 0) this.notify()
   }
 
-  private send(port: Output | undefined, packet: Packet) {
+  private send(port: Output | undefined, packet: Packet | [0xf8], at?: number) {
     if (port) {
       try {
         if (port.state !== 'connected' || port.connection !== 'open') throw new Error()
-        port.send(packet)
+        port.send(packet, at)
+        if (at !== undefined) this.latestDeadline = Math.max(this.latestDeadline, at)
       } catch {
         this.error = 'MIDI output interrupted. Check for held sounds on the device and reconnect.'
         this.notify()
         return false
       }
     }
-    this.record(port ? 'OUT' : 'SIM', packet)
+    this.record(port ? 'OUT' : 'SIM', packet, at)
     return true
   }
 
+  get hasOutput() { return !!this.output.current }
+  get hasInput() { return !!this.input.current }
+
+  // Only real-time timing clock is allowed. No Start, Continue, Stop or SysEx.
+  clock(at: number) {
+    return !!this.output.current && this.send(this.output.current, [0xf8], at)
+  }
+
+  schedule(note: number, channel: number, velocity: number, start: number, length: number) {
+    const packet = notePacket(true, channel, note, velocity)
+    if (!Number.isFinite(start) || !Number.isFinite(length) || length <= 0) throw RangeError('Invalid gate')
+    const same = (v: Voice) => v.channel === channel && v.note === note
+    // First owner wins. An input is never echoed as a second immediate attack.
+    if ([...this.held.values()].some(same) || this.received.has(channel * 128 + note) ||
+        this.scheduled.some(g => same(g) && g.end > start)) return 'busy'
+    const port = this.output.current
+    if (start < this.drain) return 'busy'
+    if (!this.send(port, packet, start)) return 'error'
+    this.scheduled.push({ port, note, velocity, channel, start, end: start + length, queuedOff: false })
+    return 'queued'
+  }
+
+  flush(now: number, limit: number) {
+    for (const gate of this.scheduled) {
+      if (!gate.queuedOff && gate.end <= limit) {
+        if (!this.send(gate.port, notePacket(false, gate.channel, gate.note, gate.velocity), gate.end)) return false
+        gate.queuedOff = true
+      }
+    }
+    this.scheduled = this.scheduled.filter(g => !g.queuedOff || g.end > now)
+    return true
+  }
+
+  panic(port = this.output.current) {
+    let cleared = false
+    if (port?.state === 'connected' && port.connection === 'open' && port.clear) {
+      try { port.clear(); cleared = true } catch { this.error = 'Could not clear the MIDI queue.' }
+    }
+    const now = performance.now()
+    for (const gate of this.scheduled) {
+      if (gate.start > now && cleared || gate.queuedOff && gate.end <= now) continue
+      // If queue cancellation is unavailable, follow any future attack with a release.
+      const at = gate.start > now ? gate.start + 1 : undefined
+      this.send(gate.port, notePacket(false, gate.channel, gate.note, gate.velocity), at)
+    }
+    this.drain = !cleared && this.latestDeadline > now ? this.latestDeadline + 2 : 0
+    this.latestDeadline = 0
+    this.scheduled = []
+    this.releaseAll()
+  }
+
   press(source: string, note: number, channel: number, velocity: number) {
-    if (this.held.has(source)) return
+    if (performance.now() < this.drain || this.held.has(source) || this.scheduled.some(g => g.note === note &&
+        g.channel === channel && g.end > performance.now())) return
     const packet = notePacket(true, channel, note, velocity)
     const port = this.output.current
     const existing = [...this.held.values()].find(v =>

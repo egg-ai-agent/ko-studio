@@ -27,17 +27,19 @@ export function Monitor({ history, session }: { history: Entry[], session: MidiS
   const [filter, setFilter] = useState('')
   const [expanded, setExpanded] = useState(true)
   const rows = (paused ?? history).filter(entry =>
-    filter === 'notes' ? entry.gate : !filter || entry.flow === filter)
+    filter === 'clock' ? entry.label === 'Clock' :
+      entry.label !== 'Clock' && (filter === 'notes' ? entry.gate : !filter || entry.flow === filter))
 
   return <section className="monitor" aria-label="MIDI monitor">
     <div className="monitor-tools">
       <h2><Icon name="pulse" size={21} /> MIDI monitor</h2>
       <div className="filter">
         <select value={filter} aria-label="Filter events" onChange={e => setFilter(e.target.value)}>
-          <option value="">All events</option>
+          <option value="">Events</option>
           <option value="IN">Input</option>
           <option value="OUT">Output</option>
           <option value="SIM">Preview</option>
+          <option value="clock">Clock only</option>
           <option value="notes">Notes only</option>
         </select><Icon name="down" size={14}/>
       </div>

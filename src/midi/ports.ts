@@ -3,7 +3,7 @@ import { isEP133 } from './profile.ts'
 export type Direction = 'input' | 'output'
 export type Port = Pick<MIDIPort, 'id' | 'name' | 'state' | 'open' | 'close' | 'connection'>
 export type Input = Port & Pick<MIDIInput, 'onmidimessage'>
-export type Output = Port & Pick<MIDIOutput, 'send'>
+export type Output = Port & Pick<MIDIOutput, 'send'> & { clear?: () => void }
 export interface Access {
   inputs: ReadonlyMap<string, Input>
   outputs: ReadonlyMap<string, Output>

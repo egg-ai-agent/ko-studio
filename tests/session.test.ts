@@ -189,3 +189,44 @@ test('bounded diagnostics do not lose current note state under clock traffic', a
   input.receive(0xb0, 123, 0)
   assert.equal(session.snapshot().incoming.size, 0)
 })
+
+test('sequencer and live voices have one owner, timestamped gates are cancelled on panic', async () => {
+  const { session, connect, output } = setup()
+  const calls: [number[],number?][] = []
+  let cleared = 0
+  Object.assign(output, {
+    clear() { cleared++ },
+    send(bytes:number[],time?:number) { calls.push([bytes,time]) },
+  })
+  await connect()
+  const at = performance.now()
+  session.press('ptr',45,1,100)
+  assert.equal(session.schedule(45,1,90,at+5,30),'busy')
+  session.release('ptr')
+  assert.equal(session.schedule(45,1,90,at,100),'queued')
+  session.press('ptr',45,1,100)
+  assert.equal(session.snapshot().pressed.size,0)
+  session.schedule(50,1,95,at+40,20)
+  session.flush(at,at+42)
+  session.clock(at+10)
+  assert.deepEqual(calls.slice(2),[[[144,45,90],at],[[144,50,95],at+40],[[248],at+10]])
+  const before = cleared
+  session.panic()
+  assert.equal(cleared,before+1)
+  assert.deepEqual(calls.at(-1)?.[0],[128,45,0])
+  session.flush(at+500,at+542)
+  assert.equal(calls.length,6)
+})
+
+test('uncancellable queues get a timestamped safety release and a restart boundary', async () => {
+  const {session,connect,output} = setup()
+  const calls: [number[], number?][] = []
+  Object.assign(output,{send(bytes:number[],at?:number){calls.push([bytes,at])}})
+  await connect()
+  const start = performance.now()+30
+  session.schedule(45,1,100,start,90)
+  session.panic()
+  assert.deepEqual(calls,[[[144,45,100],start],[[128,45,0],start+1]])
+  assert.ok(session.readyAt > start)
+  assert.equal(session.schedule(45,1,100,start,90),'busy')
+})

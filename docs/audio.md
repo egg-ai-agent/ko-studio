@@ -52,3 +52,10 @@ transient from a direct reference and the monitored return on two channels of
 one independent recorder. Divide the onset offset in samples by recorder Hz,
 multiply by 1000 and repeat. Account for microphone distance. Do not connect
 the return to the sampler input. Below 20 ms is a goal, not a measured result.
+
+**Confirmed on the owner's EP-133, 16 December 2026.** Audio reached the
+Mac. Turning the K.O. II volume knob to zero silenced its own speaker
+while Mac audio continued. The owner could adjust the two levels
+independently. This is the recommended setup for this unit. It avoided the
+need for a headphone workaround. Headphone behaviour and other firmware
+versions remain untested.
