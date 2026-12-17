@@ -10,7 +10,8 @@ export default defineConfig({
     reducedMotion: 'reduce',
   },
   webServer: {
-    command: 'vite build && vite preview --port 4175',
+    // Keep the owner's preview assets available while testing a separate build.
+    command: 'vite build --outDir node_modules/.ko-test && vite preview --outDir node_modules/.ko-test --port 4175 --strictPort --bypass-lock',
     url: baseURL,
     reuseExistingServer: false,
   },
