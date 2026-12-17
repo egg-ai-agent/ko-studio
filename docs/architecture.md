@@ -3,8 +3,9 @@
 KO Studio runs as a single local browser application. Vite serves the app on
 loopback during development. The production build is static. React is the
 control surface. A TypeScript MIDI session owns MIDI I/O. A separate monitor
-manages browser audio permissions and routes. There is no backend, cloud
-account, telemetry or stored audio.
+manages browser audio permissions and routes. The sample editor stores
+audio locally only on Save copy. The live monitor never records. There is
+no backend, cloud account or telemetry.
 
 ## Boundaries
 
@@ -93,6 +94,27 @@ arming and device lifetimes stay outside the document. Presets are factories
 for editable local data, with no MIDI side effects on load. See the
 [format and storage policy](patterns.md) and [decision records](decisions.md).
 
+## Sample workspace
+
+The workspace switch calls Studio stop before opening Samples. React
+Activity hides the inactive view, preserving edits while removing keyboard
+listeners and stopping its audio effects. USB monitoring and port lifetimes
+stay outside this switch. The sample editor has no reference to MIDI.
+
+- `src/samples/wave.ts` bounds input before allocating channel buffers.
+  `edit.ts` applies a half-open interval, linear amplitude fades and common
+  gain to new Float32 channels. Shorter trims scale overlapping fades down
+  to leave at least one full-level frame. Only edit values enter undo history.
+- The canvas plots per-column extrema. A separate animation loop reads
+  playback position from the audio clock. The player invalidates pending
+  resumes on Stop and closes the audition context when leaving Samples.
+  Playback uses the system output with its own gain. Export runs locally
+  from the rendered PCM and omits audition gain.
+- `shelf.ts` uses database `ko-studio-samples`, store `clips`, version 1.
+  The name keys a snapshot of the source WAV and its edit values. Reads
+  revalidate both. An atomic add prevents overwriting another saved copy.
+  See the [user guide](samples.md) and [ADR 006](decisions.md).
+
 ## Dependency choices
 
 React and React DOM are the only direct runtime packages. Native Web MIDI
@@ -110,8 +132,8 @@ and sprites but does not solve device routing or clock alignment. Defer both.
 Compare timing, cancellation, bundle impact and offline rendering in a
 measured prototype before adopting an audio layer.
 
-A future local library should keep assets and metadata separate from MIDI
-session state. Device file access would require its own permission boundary,
+The sample library stays separate from MIDI session state.
+Device file access would require its own permission boundary,
 firmware-specific fixtures, a preview of the exact target and change, explicit
 authorisation per destructive operation, a recoverable backup and read-back
 verification. No such pathway exists in this build.

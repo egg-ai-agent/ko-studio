@@ -1,5 +1,25 @@
 # Verification record
 
+## Phase 3 · First sample editor milestone · 17 December 2026
+
+**59 automated checks passed** with strict TypeScript and a production
+build. The 36 Node tests and 23 Chrome tests include all Phase 1 and 2
+coverage. No physical ports, sampler files or user recordings were used
+in the new tests. Chrome played into a disconnected test bus.
+
+| Check | Observation |
+| --- | --- |
+| Frame editing | Fixtures covered 8/16/24/32-bit integer and 32-bit float WAV input, odd chunks, stereo ordering, fades, trim, silence, gain and clipping rejection. |
+| Render | Chrome imported 4,410 stereo frames at 44.1 kHz. Trimming to [441, 3969) yielded 3,528 frames. The downloaded audio preserved channel order, fade endpoints and the expected −1 dBFS peak within PCM rounding. |
+| Persistence | Named copy restored after reload. Duplicate names, malformed files, a cancelled switch and corrupt stored data kept the active sound intact. The unsaved edit warning remained active while the sequencer was visible. |
+| Limits | The final frame of a 15-second, 96 kHz stereo fixture was selectable. Overlong WAV data was rejected. The editor layout was checked from 320 to 1440 CSS pixels. |
+| Isolation | Entering Samples stopped simulated MIDI playback and disarmed recording. Pad shortcuts produced no additional sends. Leaving Samples closed the audition context and preserved the draft. |
+| Stereo exercise | Synthetic attacks at frames 4,800 and 5,520 at 48 kHz produced +15.000 ms. Negative offsets, a marker at frame zero and a missing crossing were also checked. |
+
+The [measurement guide](samples.md#measure-the-difference-between-two-onsets)
+describes the required recording. Actual monitoring delay, listening
+quality and sampler file compatibility remain unverified.
+
 ## Phase 2 · 16–17 December 2026
 
 **Implementation delivered. Physical acceptance remains open.** The owner

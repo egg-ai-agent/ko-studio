@@ -1,4 +1,4 @@
-# Phase 2 architectural decisions
+# Architectural decisions
 
 ## ADR 002 · Explicit USB audio routes
 
@@ -41,3 +41,19 @@ sound names cannot be inferred from note numbers. Keep preview voices,
 user-assigned labels and hardware addresses distinct. Swapping an occupied
 address prevents duplicate tracks firing the same hardware note. Presets
 and Academy exercises change the software workspace only.
+
+## ADR 006 · Source frames and reversible local edits
+
+**Accepted for the short-sample prototype.** Parse bounded uncompressed WAV
+files directly so the recorder's sample clock is preserved. The
+[Web Audio decoding algorithm](https://www.w3.org/TR/webaudio-1.0/#dom-baseaudiocontext-decodeaudiodata)
+can resample to the context rate. A bounded reader trades format breadth
+for deterministic frame indices and explicit memory limits. Use the same
+pure floating-point render for audition and export. Web Audio plays the
+result on demand. An offline render needs no output device or second clock.
+
+Store a versioned source and edit together under a new name in a separate
+IndexedDB database. This duplicates source bytes across variants but keeps
+each snapshot atomic and leaves the pattern schema intact. Revisit asset
+deduplication, portable backups and large-file processing before expanding
+the library.

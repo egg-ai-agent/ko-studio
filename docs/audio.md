@@ -50,7 +50,8 @@ are browser reports with different boundaries. Neither their individual values
 nor a sum is a measured round trip. To measure added delay, record the same
 transient from a direct reference and the monitored return on two channels of
 one independent recorder. Divide the onset offset in samples by recorder Hz,
-multiply by 1000 and repeat. Account for microphone distance. Do not connect
+multiply by 1000 and repeat. The [Samples measurement view](samples.md#measure-the-difference-between-two-onsets)
+can inspect that recording and report the signed difference. Account for microphone distance. Do not connect
 the return to the sampler input. Below 20 ms is a goal, not a measured result.
 
 **Confirmed on the owner's EP-133, 16 December 2026.** Audio reached the

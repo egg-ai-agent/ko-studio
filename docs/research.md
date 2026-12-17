@@ -132,3 +132,18 @@ are up to 16 mono or 12 stereo voices, reduced in some circumstances.
 A small number of simultaneous sequencer rows alone does not prove voice
 exhaustion. Long previous notes, mute groups, velocity, masking and timing
 are separate variables. See the [diagnostic procedure](sequencing.md).
+
+## Local WAV editing · 17 December 2026
+
+The owner later reported that the apparent stacked omissions seemed
+resolved. The [verification record](verification.md) keeps the original
+observation and evidence limits.
+
+The [RIFF layout](https://learn.microsoft.com/en-us/windows/win32/xaudio2/resource-interchange-file-format--riff-)
+defines sized chunks and alignment. The [WAVEFORMATEX fields](https://learn.microsoft.com/en-us/windows/win32/api/mmreg/ns-mmreg-waveformatex)
+describe frame stride, channel count and sample rate. The sample reader
+accepts a [specific subset](samples.md) tested with generated fixtures.
+The [Web Audio specification](https://www.w3.org/TR/webaudio-1.0/#dom-baseaudiocontext-decodeaudiodata)
+explains why decoding through a playback context can change frame counts.
+The editor preserves file rate independently of the output device.
+Hardware sample acceptance, device read-back and transfer remain untested.

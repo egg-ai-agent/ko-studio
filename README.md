@@ -1,8 +1,9 @@
 # KO Studio
 
 KO Studio is a local-first EP-133 workstation for playing pads, hearing
-USB audio on the Mac and making drum patterns in the browser. The
-Phase 2 implementation is available for [physical acceptance](docs/phase2-acceptance.md).
+USB audio on the Mac, making drum patterns and editing short WAV files.
+The first [Phase 3 sample tools](docs/samples.md) are available while
+[Phase 2 physical acceptance](docs/phase2-acceptance.md) remains open.
 See the [Phase 2 report](docs/phase2-report.md) and [verification record](docs/verification.md).
 
 ![KO Studio sequencer with Classic house at 126 BPM](docs/workstation.png)
@@ -22,6 +23,12 @@ external service or account is needed. Patterns autosave locally per browser ori
 For a first beat without hardware, leave MIDI disconnected and press Play.
 The sequencer uses local drum synthesis. Try Academy for Week 1 exercises.
 Use Library to save snapshots and export a portable JSON file.
+
+Choose **Samples** to try the original drum examples or drop in a WAV.
+Trim, fade and normalise a sound, then choose **Save copy** to keep a
+reversible edit or **Export WAV** to download a render. Opening Samples
+stops Studio playback and disarms recording. The USB monitor stays independent.
+See the [editor walkthrough and stereo delay exercise](docs/samples.md).
 
 1. Try a pad before connecting. **SIM** shows the bytes the app would send.
    Pad preview is silent. The graphic responds to notes and velocity.
@@ -69,7 +76,7 @@ an unplugged cable.
 
 | Command | Scope |
 | --- | --- |
-| `npm test` | Node tests for the profile, codec and session using in-memory ports |
+| `npm test` | Node tests for MIDI, audio, patterns, transport, WAV handling and edits |
 | `npm run typecheck` | Strict TypeScript for source, tests and configuration |
 | `npm run build` | Type check and production build to `dist/` |
 | `npm run preview` | Serve the existing build on loopback |
@@ -85,6 +92,7 @@ Chrome, install Chromium with `npx playwright install chromium` and run
 ## Engineering notes
 
 - [Sequencing and Academy](docs/sequencing.md)
+- [Samples, WAV formats and onset measurement](docs/samples.md)
 - [USB monitoring, mute and latency](docs/audio.md)
 - [Timing, sync modes and benchmark](docs/timing.md)
 - [Pattern storage and JSON format](docs/patterns.md)
