@@ -102,3 +102,16 @@ standard project format and preserve preferences. Reject notes outside
 the supported grid and require acknowledgement for rounded gate lengths.
 The optional P01 rhythm is authored in Studio for a specific observed
 layout. It is independent of native project exchange.
+
+## ADR 011 · Keep firmware inquiry separate from performance and files
+
+The EP-133 returned zero revision bytes to universal identity. Use that
+reply to check the model, then request the device metadata once. Require
+normal mode and matching OS and software versions for a successful check.
+This conservative rule can reject other firmware variants. Report them as
+unverified until their semantics are known.
+
+Use one explicit gesture and an exclusive same-origin lock. Preserve the
+ordinary MIDI permissions and the offline reader. Never start a FILE session
+to identify a sampler. Store no hardware identifiers, raw replies or
+permissions in the project. See the [evidence](verification.md).

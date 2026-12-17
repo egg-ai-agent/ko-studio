@@ -7,6 +7,7 @@ import { Connection, Guide } from './ui/Connection.tsx'
 import { Dial, PadGrid } from './ui/Controls.tsx'
 import { Display } from './ui/Display.tsx'
 import { BackupPanel } from './ui/Backup.tsx'
+import { Discovery } from './ui/Discovery.tsx'
 import { Monitor } from './ui/Monitor.tsx'
 import { Icon } from './ui/Icon.tsx'
 import './style.css'
@@ -56,6 +57,7 @@ function App() {
   const [guide, setGuide] = useState(false)
   const [samples, showSamples] = useState<boolean>()
   const [panel,setPanel]=useState('')
+  const [checking, setChecking] = useState(false)
   const [target,setTarget]=useState<EditTarget>()
   const openSound=useCallback((track:Track)=>{
     studio.leaveStudio()
@@ -76,7 +78,7 @@ function App() {
   const setNumbers = (value:boolean) => work.edit(d=>{d.prefs.numbers=value})
 
   return <main>
-    <Connection state={state} session={session} page={samples?'Samples':panel} switchView={next => {
+    <Connection state={state} session={session} checking={checking} page={samples?'Samples':panel} switchView={next => {
       if (next==='Samples' && !samples) {
         studio.leaveStudio()
         setTarget(undefined)
@@ -89,6 +91,7 @@ function App() {
     }}/>
     <AudioStrip/>
     {samples !== undefined && <Samples active={samples} work={work} target={target} back={()=>showSamples(false)}/>}
+    {!samples && panel==='Device' && <Discovery studio={studio} idle={state.phase==='idle'} setChecking={setChecking}/>}
     {!samples && panel==='Device' && <BackupPanel studio={studio} showStudio={showStudio}/>}
     {!samples && panel==='Device' && <Monitor history={state.history} session={session}/>}
     <Activity mode={samples ? 'hidden' : 'visible'}>

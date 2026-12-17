@@ -1,5 +1,36 @@
 # EP-133 hardware check
 
+## Read the installed firmware
+
+1. Connect one K.O. II by USB in normal mode. Stop playback, recording
+   and sampling on the hardware. Close the EP Sample Tool, updater,
+   DAW and other MIDI clients. Stop Studio playback, disarm and choose
+   **Disconnect** in every Studio tab using MIDI.
+2. In desktop Chrome, open **Device**. Under **Check connected sampler**
+   confirm the checklist, select **Check firmware** and allow MIDI SysEx
+   if Chrome asks. This is separate from **Connect MIDI**. The check
+   sends one identity inquiry and, only for the expected K.O. II identity,
+   one metadata inquiry. It sends no performance notes or file operations.
+3. Read the model, OS, mode, software version and time in the dark display.
+   **Session closed** is expected. The main MIDI status stays disconnected.
+   This is the last reading, even if you unplug or swap units. Leave Device
+   to clear the display. Run a new check after a change.
+4. To stop, choose **Cancel check** or leave Device. Dismiss any browser
+   permission prompt still on screen. A late grant cannot restart the read.
+   If the check fails, close other clients, check site permissions and the
+   USB connection, and confirm only one sampler is present. Avoid repeated
+   attempts during other transfers. Treat ambiguous results as unverified.
+
+For a reproducible **physical** check, complete step 1 and run
+`npm run build` then `npm run verify:firmware -- --ready` from a trusted
+checkout. The flag confirms preparation. The script loads the build in a
+temporary Chrome context, grants permission there, blocks outgoing MIDI
+except the two inquiries and checks the displayed result and port cleanup.
+It uses a separate profile, so it cannot see locks held by your usual
+Studio tabs. This command is excluded from automated tests.
+
+## Performance tests
+
 For Phase 2 use the [workstation acceptance checklist](phase2-acceptance.md).
 The following procedure covers the original pad and MIDI checks. Leave the
 sequencer stopped, choose Studio notes only and stop USB monitoring for

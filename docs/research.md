@@ -11,8 +11,9 @@ and [guide index](https://teenage.engineering/guides) list **2.6.1**. The
 [device-specific change log](https://teenage.engineering/downloads/ep-133)
 reviewed here ends at **2.6**, dated 4 December 2026. Its MIDI changes specify
 that unassigned pads transmit their map notes and individually channelled pads
-listen only on the assigned channel. The patch-level differences and installed
-version have not been independently established. No firmware update was made.
+listen only on the assigned channel. Patch-level differences remain uncertain.
+On 17 December the connected unit independently reported **2.6.1** in
+[two metadata checks](verification.md). No update was made.
 
 [System guide §§14.1–14.2](https://teenage.engineering/guides/ep-133/system)
 is the mapping authority. Note numbers are decimal. In this convention note
@@ -76,10 +77,11 @@ These projects describe manufacturer-specific SysEx frames (manufacturer
 ID `00 20 76`, EP-133 product `33`, FILE command `05`, hexadecimal) with
 request/reply correlation and packed data. Listing, reading, modifying and
 deleting are separate operations. This is **community evidence**, with
-shared provenance in some implementations. No protocol behaviour, payload
+shared provenance in some implementations. No FILE behaviour, payload
 compatibility or write safety is assumed for this unit. No community code
-was imported, no file commands were issued and the app requests
-`sysex: false`. Use the official tool separately for existing backup workflows.
+was imported and no file commands were issued. Performance MIDI requests
+`sysex: false`. The [firmware check](device-research.md) separately requests
+SysEx for identity and metadata. Use the official tool separately for backups.
 
 ## Browser, timing and permissions
 

@@ -4,13 +4,14 @@ import { Icon } from './Icon.tsx'
 
 interface ConnectionProps {
   state: SessionState
+  checking: boolean
   session: MidiSession
   page: string
   switchView: (page:string) => void
   openGuide: () => void
 }
 
-export function Connection({ state, session, openGuide, page, switchView }: ConnectionProps) {
+export function Connection({ state, session, checking, openGuide, page, switchView }: ConnectionProps) {
   const { phase, input, output } = state
   const enabled = phase === 'enabled'
   const pending = phase === 'requesting' || input.opening || output.opening
@@ -32,9 +33,9 @@ export function Connection({ state, session, openGuide, page, switchView }: Conn
           onClick={()=>switchView(label)}>{label}</button>)}
       </nav>
       <div className={'status' + (input.name || output.name ? ' live' : '')} role="status">
-        <i/>{status}
+        <i/>{checking ? 'Checking device…' : status}
       </div>
-      <button className={'connect' + (enabled ? ' connected' : '')}
+      <button disabled={checking} className={'connect' + (enabled ? ' connected' : '')}
         onClick={event => {
           // Leave Enter available as a pad after a pointer-initiated connection.
           if (event.detail) event.currentTarget.blur()

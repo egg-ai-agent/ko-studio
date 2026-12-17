@@ -2,7 +2,7 @@
 
 KO Studio runs as a single local browser application. Vite serves the app on
 loopback during development. The production build is static. React is the
-control surface. A TypeScript MIDI session owns MIDI I/O. A separate monitor
+control surface. A TypeScript MIDI session owns performance I/O. A separate monitor
 manages browser audio permissions and routes. The sample editor stores
 audio locally on explicit assignment, bundle import or Save copy. The live monitor never records. There is
 no backend, cloud account or telemetry.
@@ -26,13 +26,14 @@ no backend, cloud account or telemetry.
 Request ordinary MIDI only on a Connect gesture. Select a unique EP-133 by
 name or require a manual choice. Never fall back to an unrelated destination.
 Transmit note on and note off for the documented range. Only explicit
-Studio master mode also sends F8 clock. No device probe, MIDI thru, transport
-commands, CC, program change, SysEx, sample transfer or project command.
+Studio master mode also sends F8 clock. This path has no device probe,
+MIDI thru, transport commands, CC, program change, SysEx, sample transfer
+or project command. The separate firmware check is described below.
 Hardware recording and sampling must be off during performance tests.
 
 ## Session behaviour
 
-`src/midi/ports.ts` is the only browser access boundary. The user moves from
+`src/midi/ports.ts` requests performance MIDI with SysEx disabled. The user moves from
 idle to requesting to enabled, or back to idle on denial or cancel. Enabled
 means access exists. Each direction separately has a selected ID, list of
 available endpoints and a pending, open, missing, disabled or failed state.
@@ -153,7 +154,25 @@ verification. No such pathway exists in this build.
 
 ## Read-only discovery
 
-Device mounts an ephemeral backup inspector. The archive reader handles
+**Connected sampler.** Only the dedicated Device gesture can enter
+`src/device/discovery.ts`. Normal MIDI holds a shared Web Lock. The check
+requires exclusive ownership on this origin, with no queue. It uses
+separate SysEx access and one unique, initially closed input/output pair.
+The manufacturer, port names, connection and object identities are checked.
+An exact universal identity must precede one empty metadata request.
+`src/device/identity.ts` verifies the transaction, status and firmware
+fields. The view receives a timestamped, in-memory summary. Normal MIDI
+drops SysEx before decoding or logging. No raw message API reaches React.
+
+Permission, each port open, each reply and cleanup have deadlines of
+30 s, 2.5 s, 1.8 s and 1.5 s respectively. Late grants cannot send.
+Leaving Device, hiding the tab, cancellation, transport changes or route
+loss interrupt the check. Detach listeners, close ports and release
+ownership on exit. No retry or automatic reconnect. Chrome permission
+may outlive the session. Other origins, profiles and native clients
+cannot be excluded by this lock. Close them before checking.
+
+**Offline archive.** Device also mounts an ephemeral backup inspector. The archive reader handles
 container bounds and checksums. ReadSession validates queries, correlates
 responses and enforces a single in-flight request. The native decoder and
 comparison functions operate on memory only. No MIDI or write-command

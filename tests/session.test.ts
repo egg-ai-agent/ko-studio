@@ -58,6 +58,14 @@ test('preview is isolated from a later connection and never sends a delayed note
   assert.equal(session.snapshot().pressed.size, 0)
 })
 
+test('ordinary MIDI never forwards identity metadata to the monitor or music engine', async () => {
+  const { session, input, connect } = setup()
+  await connect()
+  session.onInput = () => assert.fail('SysEx routed to music engine')
+  input.receive(0xf0, 0x7e, 51, 6, 2, 0xf7)
+  assert.deepEqual(session.snapshot().history, [])
+})
+
 test('no probe, no echo, input is independent across channels and separate from held output', async () => {
   const { session, input, output, connect } = setup()
   await connect()

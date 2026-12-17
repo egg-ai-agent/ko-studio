@@ -1,5 +1,40 @@
 # Verification record
 
+## Direct identification · 17 December 2026
+
+**Physical result.** The connected K.O. II reported **OS 2.6.1** and
+**software 2.6.1** twice in normal mode. The Mac was running macOS
+26.7.3 and Chrome 159.0.8154.108. The owner confirmed that other MIDI
+tools were closed and the sampler was ready for read-only discovery.
+
+| Observation | Evidence |
+| --- | --- |
+| USB enumeration | teenage engineering EP-133, vendor `2367`, product `8020` in hex. USB device revision alone cannot establish the OS. |
+| First check, isolated Chrome | One input and output named EP-133. The 17-byte identity reply matched the model and had four zero revision bytes. A separate 162-byte GREET response reported EP-133, TE032AS001, normal mode and both version fields at 2.6.1. |
+| Second check, built Device page | A [guarded Chrome run](hardware-check.md#read-the-installed-firmware) repeated the result and verified both ports closed. Only a universal identity inquiry and an empty metadata inquiry were allowed through. |
+
+Four inquiries across the two checks. No notes, clock, transport, file
+session, sample or project access, settings changes, updates or writes.
+No serial numbers, chip IDs or raw metadata are retained. The versions
+come from the unit. The public release list and factory archive were
+independent references. This establishes no other firmware compatibility
+or storage state.
+
+**Automated evidence.** All 114 checks passed with the optional public
+factory archive, including 61 Node and 53 Chrome tests. Strict TypeScript
+and the production build passed. The suite uses simulated MIDI. Synthetic
+replies exercise malformed packets, mismatched IDs, version disagreement,
+other models, modes and manufacturers, and suppression of private fields.
+Chrome covers confirmation, permission denial and late grants, overlapping
+tabs, cancellation, timeouts, disconnection and cleanup. The factory tests
+still use only the public pack. The identification panel was checked at
+320, 390, 1024 and 1420 CSS pixels with MIDI disabled.
+
+**Next investigation.** Establish an independently verified way to
+determine storage and occupied slots without conflicting with another
+client. Live FILE sessions remain outside this check. See the
+[compatibility matrix](device-research.md).
+
 ## Factory archive and local copies · 17 December 2026
 
 **91 checks passed with the optional factory pack** including 55 Node
@@ -236,9 +271,9 @@ inspected at desktop and phone widths between 320 and 1440 pixels.
 - Verify physical cable removal and automatic reconnect on this unit.
   Manual reconnect passed. Simulated hot-plug and real virtual destination
   removal passed.
-- Record the precise installed firmware, per-pad overrides and gated-sound
-  release behaviour before attributing further results to a firmware version.
-- No end-to-end latency, timing under sustained load, sample formats,
-  transfer compatibility or physical SysEx behaviour was tested.
+- The later firmware check established OS 2.6.1. Record per-pad overrides
+  and gated-sound release behaviour. Earlier runs have no firmware capture.
+- Phase 1 did not measure end-to-end latency, timing under sustained load,
+  sample formats, transfer compatibility or physical SysEx behaviour.
 
 Use the [hardware checklist](hardware-check.md) for repeatable follow-up.

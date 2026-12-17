@@ -1,4 +1,5 @@
 import { decode, hex, notePacket, type Message, type Packet } from './codec.ts'
+import { claimMidi } from './ownership.ts'
 import { requestAccess, Route, type Access, type Direction, type Input, type Output } from './ports.ts'
 
 export type Flow = 'IN' | 'OUT' | 'SIM'
@@ -26,6 +27,7 @@ export const historyLimit = 160
 
 export class MidiSession {
   private access?: Access
+  private releaseClaim?: () => void
   private revision = 0
   private phase: 'idle' | 'requesting' | 'enabled' = 'idle'
   private error = ''
@@ -49,7 +51,7 @@ export class MidiSession {
     this.onRouteChange()
   }, port => {
     port.onmidimessage = ({ data, timeStamp }) => {
-      if (port === this.input.current && data?.length) this.record('IN', data, timeStamp)
+      if (port === this.input.current && data?.length && data[0] !== 0xf0) this.record('IN', data, timeStamp)
     }
   })
 
@@ -88,6 +90,11 @@ export class MidiSession {
     this.error = ''
     this.notify()
     try {
+      if (request === requestAccess) {
+        const release = await claimMidi('shared')
+        if (revision !== this.revision) return release()
+        this.releaseClaim = release
+      }
       const access = await request()
       if (revision !== this.revision) return
       this.access = access
@@ -114,6 +121,8 @@ export class MidiSession {
     this.onRouteChange()
     this.input.disconnect()
     this.output.disconnect()
+    this.releaseClaim?.()
+    this.releaseClaim = undefined
     this.notify()
   }
 

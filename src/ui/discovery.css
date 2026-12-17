@@ -1,0 +1,16 @@
+.discovery {display:grid;grid-template-columns:minmax(0,1fr) minmax(302px,32%);gap:20px}
+.discovery-actions,.discovery-actions label {display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.4}
+.discovery-actions {justify-content:space-between;flex-wrap:wrap}
+.discovery-actions input {margin:0;accent-color:var(--orange);width:16px;height:16px;flex-shrink:0}
+.discovery-actions label,.discovery-actions input {cursor:pointer}
+.firmware-screen {
+  display:flex;flex-direction:column;justify-content:center;gap:4px;padding:13px 16px;
+  background:#282a26;color:#e8e7df;border-radius:8px;font:12px/1.4 var(--mono);box-shadow:inset 0 2px 3px #0005
+}
+.firmware-screen span {color:#ff976b;letter-spacing:.08em;text-transform:uppercase;font-size:11px}
+.firmware-screen b {color:#fffaf1;font-size:18px;letter-spacing:-.04em}
+.firmware-screen strong {font-weight:500}
+.connect:disabled {opacity:.55;cursor:default}
+@media(max-width:810px) {
+  .discovery {grid-template-columns:1fr;gap:12px}
+}

@@ -1,12 +1,39 @@
 # EP-133 read-only discovery · 17 December 2026
 
-**Feasibility.** A browser can inspect a selected file locally without
+**Connected unit.** Two direct checks established **EP-133, OS 2.6.1,
+software 2.6.1, normal mode**. Both used only identity and metadata.
+See the [procedure](hardware-check.md#read-the-installed-firmware)
+and [physical evidence](verification.md).
+
+**Offline evidence.** A browser can inspect a selected file locally without
 opening a MIDI port. The prototype can compare a group pattern with the
 working Studio loop. The [public factory archive](https://teenage.engineering/apps/ep-sample-tool/assets/ep-133-factory-content-DRyE_DHC.pak)
 passed inventory, WAV, pad map, audition and local kit checks. It contains
 no recorded patterns. Native pattern conversion has synthetic evidence
-only. Installed firmware and current sampler contents remain unknown.
-Persistent hardware exchange remains blocked.
+only. Current sampler contents and capacity remain unknown. Persistent
+hardware exchange remains blocked.
+
+## Connected sampler
+
+The [EP Sample Tool](https://teenage.engineering/apps/ep-sample-tool)
+[client inspected on 17 December](https://teenage.engineering/apps/ep-sample-tool/assets/index-DYO1MrOF.js)
+uses a universal identity exchange and a separate empty GREET command
+for metadata. Its OS field supplies the captured device version. Client
+SHA-256 was `9f4b930c0dd023eb5dc2ff6225aa255a75ca554fce2f9b6f0b8d7d13aaf010e9`.
+These are observations of a specific client and one sampler. No vendor
+code is bundled. The live adapter supports only this narrow profile.
+
+| Step | Validation |
+| --- | --- |
+| Identify | Send `F0 7E 7F 06 01 F7` to a single selected output. Require the 17-byte reply, device `33`, manufacturer `00 20 76`, family `20 00` and member `01 00` in hexadecimal. Revision bytes were all zero. |
+| Read firmware | Send one empty GREET (`01`). Match device, response direction, fresh 12-bit request ID, command and success status. Require seven-bit framing, a maximum of 1,024 bytes and a valid packed payload. |
+| Confirm | Check product, SKU, base SKU if present, normal mode and equal three-part `os_version` and `sw_version` fields. Reject ambiguous or unknown formats. Display only the public summary and check time. |
+
+The [isolation rules](architecture.md#read-only-discovery) limit concurrency
+and prevent automatic retries. Recognition by name and protocol is a
+compatibility check. A virtual endpoint can imitate a real sampler.
+No raw metadata or unit identifiers enter the console or saved projects.
+The installed version cannot establish how the FILE protocol behaves.
 
 ## Try the inspector
 
@@ -33,13 +60,13 @@ Persistent hardware exchange remains blocked.
 | Operation | Status on this unit | Evidence and limit |
 | --- | --- | --- |
 | MIDI notes and USB monitor | Physical observations | A7 in and out, independent sampler and Mac volume and reconnect. Latest pad test produced Mac audio and meter activity. See [verification](verification.md). |
-| MIDI identity and installed OS | Unconfirmed | Owner reports current firmware. The [download index](https://teenage.engineering/downloads) and [change log](https://teenage.engineering/downloads/ep-133) describe releases. Record the exact version shown by the device or official tool. A fresh, dated backup can corroborate that reading. |
+| MIDI identity and installed OS | Physical verification on 2.6.1 | One EP-133, model SKU TE032AS001. Identity matched twice. The separate metadata replies agreed on both versions. Other SKUs, modes and firmware are untested. |
 | Free space, occupied slots, voice availability | Unknown | Published storage figures vary. No capacity probe or derivation from archive size. See [audio and sample limits](research.md#audio-and-sample-limits). |
 | PAK inventory, sample and project reads | Public factory archive verified offline | Nine project members, 309 decodable WAVs. PPAK and other releases require independent checks. Model metadata is unauthenticated. |
 | Local sample and kit copies | Factory kit and synthetic shelf checks | Raw sources only. Registered sound edits on hardware are outside the copy. |
 | Assignments, events, scenes, song list and tempo | Experimental, offline | Factory pad assignments checked offline. Recognises valid directory-only members. Import of compatible single-group notes tested on synthetic fixtures. Unknown members stay opaque. |
 | Native comparison and round trip | Experimental, offline | One group at a time. A fixture-only trial changes known velocity bytes on a copy and restores the entire original project TAR byte for byte. No regenerated ZIP or hardware restore test. |
-| Proprietary live reads and direct hardware sample retrieval | Unsupported | Ordinary Web MIDI requests remain SysEx-disabled. No live adapter is registered. |
+| Live FILE inventory, project access and sample retrieval | Unsupported | No FILE command or transfer session is implemented. Normal Web MIDI still requests SysEx off. |
 | Native project, kit and sample writes | Unauthorised and unavailable | No command builder, transfer, automatic hardware recording or restore. |
 
 ## Source review
@@ -57,7 +84,7 @@ community research. No community implementation was executed or included.
 | [giers10/ep-133-project-export, aacd6bb](https://github.com/giers10/ep-133-project-export/tree/aacd6bbd81b56b451afdb270742997fd5f34cc64) · AGPL-3.0 | Browser TAR handling and DAW conversion. Its format notes include 27-byte pads and interpretations of sound parameters that differ from other reports. Reviewed for behaviour only. |
 | [ZacharySBrown/ep133-ppak, 93f0f6b](https://github.com/ZacharySBrown/ep133-ppak/tree/93f0f6b1f6110701e6378e2702f39fd7e9a9d687) · MIT | Earlier 2.0.5 Sample Tool experiments, leading-slash ZIP paths, song data and template preservation. This research also informs the first project's container notes. |
 
-None establishes compatibility with the owner's installed firmware. In
+None establishes file compatibility with the owner's installed firmware. In
 particular, native 26-byte pads and 27-byte export variants must remain
 distinguishable. Reports disagree on several flags and control meanings.
 
@@ -75,7 +102,9 @@ covers asynchronous reads. It cannot interrupt synchronous parsing.
 
 Community FILE implementations describe packed manufacturer messages,
 correlated directory and metadata requests and chunked file retrieval.
-No proprietary messages were sent. Any future live adapter needs a distinct
+The [community file notes](https://github.com/kmorrill/ep-series-sysex/blob/891a905c5faf8b5c7b0ae1bdfee260c21f7417eb/docs/file-protocol.md)
+warn about concurrent file sessions. Studio never initiates one. Any
+future live file adapter needs a distinct
 permission gesture, a confirmed device and firmware, closed Sample Tool,
 stopped playback, exclusive tab ownership, no open transfer, bounded
 response assembly and cancellation on route loss. A browser lock cannot

@@ -33,6 +33,11 @@ reversible edit, **Assign** to play it on a track or **Export WAV** to download 
 stops Studio playback and disarms recording. The USB monitor stays independent.
 See the [editor walkthrough and stereo delay exercise](docs/samples.md).
 
+To [check the installed firmware](docs/hardware-check.md#read-the-installed-firmware),
+leave normal MIDI disconnected and open **Device → Check firmware**.
+The connected EP-133 reported OS and software **2.6.1** on 17 December 2026.
+This check reads identity and version only. The backup inspector remains offline.
+
 1. Try a pad before connecting. **SIM** shows the bytes the app would send.
    Simulated MIDI is silent. Assigned local samples and explicit Preview pads play on the Mac. The graphic responds to notes and velocity.
 2. Turn down the listening level. Stop recording, sampling and playback on
@@ -75,10 +80,11 @@ See the [archive walkthrough and limits](docs/backup-workflow.md).
 | MIDI monitor | Filter by direction or notes, freeze the view, clear events or collapse the log. The newest 160 events stay in memory. Pause only freezes the display. |
 | ? | Opens a quick guide. |
 
-The app requests ordinary Web MIDI on demand. Studio notes only is
-the default. Studio master explicitly enables F8 timing clock. The app
-does not send SysEx, Start, Stop, Continue, controller, program, sample
-or project commands.
+**Connect MIDI** requests ordinary Web MIDI with SysEx off. Studio notes
+only is the default. Studio master explicitly enables F8 timing clock.
+The separate firmware check requests SysEx for two fixed inquiries.
+Neither path sends Start, Stop, Continue, controller, program, sample or
+project commands.
 **Keep the device out of record and sample modes.** Received notes can be
 recorded by an armed instrument. No software can deliver a release across
 an unplugged cable.
@@ -96,10 +102,11 @@ an unplugged cable.
 | `npm run benchmark` | Optional virtual CoreMIDI [timing benchmark](docs/timing.md) on macOS with Chrome and Apple developer tools |
 | `npm run verify:backup -- path/to/archive.pak` | Offline archive checks and aggregate counts, no MIDI or file extraction |
 | `npm run verify:ports` | Separate, optional **physical** check with a trusted dev server running on port 5173. See the [procedure](docs/hardware-check.md). |
+| `npm run verify:firmware -- --ready` | Optional **physical** identification using a fresh local build. Follow the [preparation steps](docs/hardware-check.md#read-the-installed-firmware) first. |
 
 The browser suite uses installed Chrome by default. For a machine without
 Chrome, install Chromium with `npx playwright install chromium` and run
-`KO_CHROMIUM=1 npm run check`. The physical script targets Chrome.
+`KO_CHROMIUM=1 npm run check`. The physical scripts target Chrome.
 
 ## Engineering notes
 
