@@ -9,7 +9,8 @@ import type { inspectBackup } from './reads.ts'
 
 export type Backup=Awaited<ReturnType<typeof inspectBackup>>
 export type Inspection=ReturnType<typeof inspectProject>
-export type Selection={group:Group|'All'} | {pattern:NativePattern}
+export type Selection={group:Group|'All'} | {pattern:NativePattern,keepTicks?:boolean}
+const keepTicks=(s:Selection)=>'pattern' in s && s.keepTicks===true
 const gate=(ticks:number)=>Math.min(95,Math.max(5,Math.round(ticks*100/24)))
 
 export function address(note:number) {
@@ -30,7 +31,7 @@ export function planCopy(backup:Backup,project:Inspection,selection:Selection) {
     if(!native.notes.length) issues.add('No note events')
     for(const issue of gridIssues(project,native,true)) issues.add(issue)
   }
-  const changes=native?.notes.filter(n=>gate(n.duration)*24!==n.duration*100)
+  const changes=keepTicks(selection)?[]:native?.notes.filter(n=>gate(n.duration)*24!==n.duration*100)
     .map(n=>({note:n.note,tick:n.tick,from:n.duration,to:gate(n.duration)}))??[]
   const rows:{note:number,slot:number}[]=[]
   const slots=new Set<number>()
@@ -103,7 +104,8 @@ export async function prepareCopy(backup:Backup,project:Inspection,selection:Sel
     row.name=ref.name.slice(0,48)
     Object.assign(row.instrument,{source:'sample',clip:ref,gated:!!native})
     if(native) for(const n of native.notes) if(n.note===note)
-      row.steps[n.tick/24]={velocity:n.velocity,probability:100,duration:gate(n.duration)}
+      row.steps[n.tick/24]={velocity:n.velocity,probability:100,duration:gate(n.duration),
+        ...(keepTicks(selection)?{ticks:n.duration}:{})}
     p.tracks.push(row)
   }
   return {doc:validate(doc),files}

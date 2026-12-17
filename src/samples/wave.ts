@@ -8,7 +8,7 @@ export interface Sound {
 export const maxBytes = 24 * 1024 * 1024
 export const maxSeconds = 15
 
-export function readWave(file: ArrayBuffer): Sound {
+export function waveHeader(file:ArrayBuffer) {
   const view = new DataView(file)
   const short = (at:number) => view.getUint16(at,true)
   const word = (at:number) => view.getUint32(at,true)
@@ -47,6 +47,13 @@ export function readWave(file: ArrayBuffer): Sound {
   const frames = size/stride
   if (frames > rate*maxSeconds) throw Error('Choose a sample up to 15 seconds long.')
 
+  return {format,count,rate,stride,bits,frames,data}
+}
+
+export function readWave(file: ArrayBuffer): Sound {
+  const {format,count,rate,stride,bits,frames,data}=waveHeader(file)
+  const view=new DataView(file)
+  const short=(at:number)=>view.getUint16(at,true)
   function sample(at:number) {
     if (format === 3) {
       const value = view.getFloat32(at,true)

@@ -1,4 +1,5 @@
 import { test,expect,type Page } from '@playwright/test'
+import { unpack } from '../src/sequencer/bundle.ts'
 import { readWave } from '../src/samples/wave.ts'
 import { archiveFixture } from '../tests/archive-fixture.ts'
 
@@ -209,4 +210,59 @@ if(process.env.KO_FACTORY_ARCHIVE) test('house starter uses verified factory add
   await press('Undo')
   await expect(page.getByLabel('Pattern name',{exact:true})).toHaveValue('Classic house')
   expect(await page.evaluate(()=>document.body.dataset.requested)).toBeUndefined()
+})
+
+test('index limits results to known assignments and exposes opaque raw bytes without MIDI',async({page})=>{
+  const {press}=await offline(page)
+  await page.getByLabel('EP backup file').setInputFiles({
+    name:'shape.ppak',mimeType:'application/octet-stream',buffer:archiveFixture('opaque','recent'),
+  })
+  await press('P01')
+  await press('Index formats & pads')
+  await page.getByLabel('Archive format').selectOption('Mono · PCM16 · 48000 Hz')
+  await page.getByLabel('Archive assignment').selectOption('unused')
+  await expect(page.getByLabel('Inspect backup sound')).toContainText('No matching WAVs')
+  await page.getByLabel('Archive assignment').selectOption('here')
+  await page.getByLabel('Inspect backup sound').selectOption('17')
+  await expect(page.locator('.archive-uses')).toContainText('P01 A7')
+  await page.getByText(/Original project bytes/).click()
+  await page.getByLabel('Project member').selectOption('patterns/a22')
+  await expect(page.locator('.native-members')).toContainText('7 bytes per possible record')
+  await expect(page.locator('.native-members pre')).toContainText('01 01 0c 00')
+  await expect(page.locator('body')).not.toHaveAttribute('data-requested','yes')
+})
+
+if(process.env.KO_NATIVE_ARCHIVE) test('captured A01 opens and exports as an editable audible two-bar Studio project',async({page})=>{
+  const {press}=await offline(page)
+  await page.getByLabel('EP backup file').setInputFiles(process.env.KO_NATIVE_ARCHIVE!)
+  await press('P01')
+  await page.getByLabel('Backup pattern').selectOption({label:'A1 · 2 bars'})
+  await page.getByLabel('Keep original note durations').check()
+  await page.getByLabel('Local pattern name').fill('Reference A01')
+  await press('Open pattern in Studio')
+  await expect(page.locator('[data-track-note="36"]')).toContainText('700 os_001')
+  for(const bar of [1,2]) {
+    await press('Bar '+bar)
+    await expect(page.locator('.step[aria-pressed=true]')).toHaveCount(2)
+    for(const step of [1,9]) await expect(page.getByRole('button',{name:'700 os_001 step '+(step+16*(bar-1)),exact:true})).toHaveAttribute('aria-pressed','true')
+  }
+  await press('Library')
+  const [project]=await Promise.all([page.waitForEvent('download'),press('Export project')])
+  const bytes:Buffer[]=[]
+  for await(const part of await project.createReadStream()) bytes.push(part)
+  const bundle=Buffer.concat(bytes)
+  const {content}=await unpack(new Blob([bundle]))
+  if(content.kind!=='project') throw Error('Expected a project')
+  expect(content.value.pattern.tracks[0].steps.flatMap(h=>h?[h.ticks]:[])).toEqual([24,29,32,29])
+  if(process.env.KO_SAVE_REFERENCE) await project.saveAs('private/reference-a01.kostudio')
+  await press('Library')
+  await press('Render')
+  const [wav]=await Promise.all([page.waitForEvent('download'),press('Render stereo WAV')])
+  const samples:Buffer[]=[]
+  for await(const part of await wav.createReadStream()) samples.push(part)
+  const output=readWave(Uint8Array.from(Buffer.concat(samples)).buffer)
+  expect(output.channels[0].length).toBe(192000)
+  for(let i=0;i<4;i++) expect(output.channels.some(c=>c.subarray(i*48000,i*48000+6000).some(v=>Math.abs(v)>.001))).toBeTruthy()
+  if(process.env.KO_SAVE_REFERENCE) await wav.saveAs('private/reference-a01.wav')
+  await expect(page.locator('body')).not.toHaveAttribute('data-requested','yes')
 })

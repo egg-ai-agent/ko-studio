@@ -5,7 +5,7 @@ import { audible } from '../audio/bounce.ts'
 import { route, seeded } from './instrument.ts'
 import { Preview } from '../audio/preview.ts'
 import { Workspace } from './library.ts'
-import { activeTracks, lengthOf, record, type Track } from './pattern.ts'
+import { activeTracks, lengthOf, localGate, record, type Track } from './pattern.ts'
 import { Transport, subdivisions, stepsPerBar, type Sync } from './timing.ts'
 
 function counters() {
@@ -68,7 +68,7 @@ export class Studio {
       pulse: at => {
         if (!midi.clock(at)) this.transport.stop('Clock output lost.')
       },
-      step: ({ at,index,duration }) => {
+      step: ({ at,index,duration,straight }) => {
         const { pattern, prefs } = work.doc
         const step = index % lengthOf(pattern)
         const audioStart=this.local.deadline(at)
@@ -90,7 +90,7 @@ export class Studio {
             simultaneous++
           } else {
             this.stats.preview++
-            if (!this.local.hit(h.track,h.velocity,audioStart,gate))
+            if (!this.local.hit(h.track,h.velocity,audioStart,localGate(h,duration,straight)))
               return this.transport.stop('Sound unavailable for '+h.track.name+'. Check assignment and restart.')
           }
         }

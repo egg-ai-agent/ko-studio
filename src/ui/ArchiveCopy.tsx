@@ -15,7 +15,9 @@ export function ArchiveCopy({backup,project,slot,selection,busy,copy}:Props) {
   const suffix='group' in selection?selection.group:native!.group+native!.number
   const [name,rename]=useState('EP P0'+slot+' · '+suffix)
   const [ack,accept]=useState(false)
-  const plan=planCopy(backup,project,selection)
+  const [exact,setExact]=useState(false)
+  const chosen=native?{pattern:native,keepTicks:exact}:selection
+  const plan=planCopy(backup,project,chosen)
   const blocked=busy || !!plan.issues.length || !name.trim() || !!plan.changes.length&&!ack
   return <div className="archive-copy">
     <b>{native?'Copy one pattern':'Copy pad assignments'}</b>
@@ -24,6 +26,8 @@ export function ArchiveCopy({backup,project,slot,selection,busy,copy}:Props) {
       'Assigned pads only. Open a fresh one-bar grid at 126 BPM or save a reusable kit without changing your pattern.'}
       {' '}Uses original WAVs and Studio defaults. Hardware sound edits, playback modes and effects are excluded.</p>
     {plan.issues.length>0 ? <p className="copy-blocked">Unavailable · {plan.issues.join(' · ')}</p> : <>
+      {native && <label><input type="checkbox" checked={exact} disabled={busy} onChange={e=>{setExact(e.target.checked);accept(false)}}/>
+        Keep original note durations · local gates at 96 ticks per beat. Switching to MIDI uses bounded percentages.</label>}
       {!!plan.changes.length && <>
         <details open>
           <summary>Review {plan.changes.length} gate changes</summary>
@@ -37,7 +41,7 @@ export function ArchiveCopy({backup,project,slot,selection,busy,copy}:Props) {
         <input aria-label={native?'Local pattern name':'Local kit name'} value={name} maxLength={48} disabled={busy}
           onChange={e=>rename(e.target.value)}/>
         {!native && <button className="control" disabled={blocked} onClick={()=>copy(selection,name,'kit',ack)}>Save local kit</button>}
-        <button className="control dark" disabled={blocked} onClick={()=>copy(selection,name,'open',ack)}>
+        <button className="control dark" disabled={blocked} onClick={()=>copy(chosen,name,'open',ack)}>
           {native?'Open pattern in Studio':'Open blank grid'}
         </button>
       </div>

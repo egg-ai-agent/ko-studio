@@ -27,6 +27,7 @@ export interface Tick {
   index: number
   at: number
   duration: number
+  straight: number
 }
 
 export interface Hooks {
@@ -176,7 +177,7 @@ export class Transport {
     const duration = this.mode === 'follow'
       ? stepMs(Math.min(240, Math.max(40, this.bpm))) : this.period * perStep
     const shift = swingDelay(index, this.shuffle, duration)
-    const tick = { index, at: at + shift, duration: duration + (index % 2 ? -shift : swingDelay(1, this.shuffle, duration)) }
+    const tick = { index, straight:duration, at: at + shift, duration: duration + (index % 2 ? -shift : swingDelay(1, this.shuffle, duration)) }
     this.queue.push(tick)
     this.positions.push(tick)
     if (this.positions.length > 16) this.positions.shift()

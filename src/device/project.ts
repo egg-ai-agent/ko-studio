@@ -2,6 +2,14 @@ import { banks, byNote, type Group } from '../midi/profile.ts'
 import { lengthOf, type Pattern } from '../sequencer/pattern.ts'
 import { members } from './archive.ts'
 
+// Structural evidence only. A consistent stride is insufficient to decode musical events.
+export function patternLayout(bytes:Uint8Array) {
+  if(bytes.length<4) return
+  const word=bytes[2]+256*bytes[3], payload=bytes.length-4
+  const stride=word>0 && payload>0 && payload%word===0?payload/word:undefined
+  return {marker:bytes[0],second:bytes[1],word,stride}
+}
+
 export interface NativeNote {
   tick:number
   duration:number
@@ -47,7 +55,7 @@ export function inspectProject(tar:Uint8Array) {
       if(slot>999 || assignments.has(note)) throw Error('Ambiguous pad assignment.')
       assignments.set(note,{slot,root:bytes[24],midi:bytes[3],length:bytes.length})
     } else if(pattern && bytes.length>=4 && !bytes[0] && bytes[1]>=1 && bytes[1]<=99 &&
-        bytes.length===4+bytes[2]*8 && Number(pattern[2])>0) {
+        bytes.length===4+view.getUint16(2,true)*8 && Number(pattern[2])>0) {
       const bank=groupBank(pattern[1])
       const row:NativePattern={group:bank.group,number:Number(pattern[2]),bars:bytes[1],notes:[],other:0}
       for(let at=4;at<bytes.length;at+=8) {
@@ -76,7 +84,7 @@ export function inspectProject(tar:Uint8Array) {
       unknown.push(name)
     }
   }
-  return {bpm,assignments,patterns,opaquePatterns,scenes,song,unknown,directoriesOnly:entries.size===0}
+  return {entries,bpm,assignments,patterns,opaquePatterns,scenes,song,unknown,directoriesOnly:entries.size===0}
 }
 
 // A dry-run projection only. A sample ID is never inferred from a Studio label.
@@ -103,7 +111,7 @@ export function comparePattern(current:Pattern,backup:ReturnType<typeof inspectP
       if(!pad?.slot) reasons.add('Missing device pad sound')
       const swing=24*(current.swing-50)/50
       const position=step*24+(step%2?swing:0)
-      const length=(24+(step%2?-swing:swing))*h.duration/100
+      const length=(t.instrument.source==='sample'?h.ticks:undefined)??(24+(step%2?-swing:swing))*h.duration/100
       if(!Number.isInteger(position)||!Number.isInteger(length)) reasons.add('Timing rounded to device ticks')
       const tone=t.instrument.tone
       if(tone && !tone.bypass && (tone.filter!=='off'||tone.drive) && t.instrument.source!=='midi')
@@ -115,7 +123,7 @@ export function comparePattern(current:Pattern,backup:ReturnType<typeof inspectP
         velocity:h.velocity,pitch:pad && pad.root<=127?pad.root:null})
     }
   }
-  if(events.length+native.other>255) reasons.add('Header event limit exceeded')
+  if(events.length+native.other>65535) reasons.add('Header event limit exceeded')
   if(events.some(e=>e.pitch===null)) reasons.add('Unknown root pitch')
   const key=(n:typeof events[number])=>[n.tick,n.note,n.pitch,n.duration,n.velocity].join('/')
   const removals=native.notes.slice()

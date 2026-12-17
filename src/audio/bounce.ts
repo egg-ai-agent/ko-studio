@@ -1,4 +1,4 @@
-import { activeTracks, lengthOf, type Pattern } from '../sequencer/pattern.ts'
+import { activeTracks, lengthOf, localGate, type Pattern } from '../sequencer/pattern.ts'
 import { route, seeded } from '../sequencer/instrument.ts'
 import { stepMs, swingDelay } from '../sequencer/timing.ts'
 import type { Project } from '../sequencer/library.ts'
@@ -37,7 +37,7 @@ export async function bounce(doc:Project,output:boolean,tail:boolean) {
   const ctx=new OfflineAudioContext(2,length,rate)
   const bus=new VoiceBus(ctx)
   for(const {at,duration,hits} of score(doc)) {
-    for(const h of hits) bus.hit(bank.get(h.track)!,h.track.instrument,h.velocity,at,duration*h.duration/100)
+    for(const h of hits) bus.hit(bank.get(h.track)!,h.track.instrument,h.velocity,at,localGate(h,duration,stepMs(p.bpm)/1000))
   }
   const result=await ctx.startRendering()
   const channels=[result.getChannelData(0),result.getChannelData(1)]

@@ -340,7 +340,10 @@ export function Sequencer({studio,panel,openSound}:{studio:Studio,routes:string,
         {selectedHit ? <>
           <label>Velocity <Numeric label="Step velocity" min={1} max={127} value={selectedHit.velocity} change={n=>detail('velocity',n)}/></label>
           <label>Chance <Numeric label="Step probability" min={0} max={100} value={selectedHit.probability} change={n=>detail('probability',n)}/>%</label>
-          <label>Gate <Numeric label="Step duration" min={5} max={95} value={selectedHit.duration} change={n=>detail('duration',n)}/>%</label>
+          {selectedHit.ticks!==undefined ? <>
+            <label>Local gate <Numeric label="Gate ticks" min={1} max={65535} value={selectedHit.ticks} change={n=>detail('ticks',n)}/> ticks</label>
+            <button className="control" onClick={()=>modifyTrack(row,t=>{delete t.steps[index]!.ticks})}>Use {selectedHit.duration}% MIDI gate</button>
+          </> : <label>Gate <Numeric label="Step duration" min={5} max={95} value={selectedHit.duration} change={n=>detail('duration',n)}/>%</label>}
         </>:<span>Empty step · Shift-click a hit to edit it</span>}
         {['preview','auto'].includes(p.tracks[row].instrument.source) && <label>Preview <select aria-label="Preview voice" value={p.tracks[row].voice} onChange={e=>
           modifyTrack(row,t=>{t.voice=e.target.value as Track['voice']})}>

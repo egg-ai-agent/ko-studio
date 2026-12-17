@@ -59,7 +59,8 @@ export function validate(raw: unknown): Project {
     }
     assigned.add(t.note)
     for (const h of t.steps) {
-      if (h !== null && (!exact(h,'duration probability velocity') || !integer(h.velocity,1,127) ||
+      if (h !== null && (!exact(h,h?.ticks===undefined?'duration probability velocity':'duration probability ticks velocity') ||
+        (h.ticks!==undefined && !integer(h.ticks,1,65535)) || !integer(h.velocity,1,127) ||
         !integer(h.probability,0,100) || !integer(h.duration,5,95))) throw Error('Invalid step values.')
     }
   }

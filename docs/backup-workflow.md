@@ -61,9 +61,15 @@ a reload. Neither kit nor project import replicates hardware trimming,
 tuning, fader settings, effects or playback mode. Unassigned virtual pads
 retain the normal MIDI routing rules. Software pad input is opt-in.
 
+## Archive filters
+
+The source banner shows the archive kind, OS field and generation date when available. These values are supplied by the file. The factory release date differs from the date of a personal backup. Search names or slot numbers. Categories are estimates from names. **Index formats & pads** reads the selected archive locally, one member at a time. Filter by WAV channel count, encoding and rate, or by assignments across all recognised projects or the selected project. The audition panel lists matching project and pad references. “No known assignment” does not establish availability on a connected unit.
+
+Open **Original project bytes** for the preserved TAR member offsets, 256-byte hex pages and scene references. Marker 1 remains inspection only.
+
 ## Native pattern conversion
 
-This part has **synthetic fixture evidence only**. Compare the captured
+A [public EP-133 capture](native.md) and generated fixtures exercise this path. Compare the captured
 notes and the current Studio projection in Device. One group can open
 locally when it fits 1, 2 or 4 straight 4/4 bars, integer 40–240 BPM,
 one hit per pad per sixteenth, valid velocities and the recorded pad root.
@@ -72,11 +78,11 @@ non-grid notes and ambiguous collisions. It does not infer a new tempo.
 Native scenes, song order, pad processing and event flags stay in the
 original archive.
 
-Each step spans 24 ticks on the assumed 96-tick timeline. Studio uses
+Select **Keep original note durations** for local gates in ticks including notes longer than a step. Shift-click a hit to edit the tick value. A gated voice still ends when its source finishes. MIDI uses a bounded percentage fallback. Each sixteenth spans 24 ticks on the older 96-tick timeline. The alternative conversion uses
 whole percentages from 5% to 95% for a gated note. For example, a
 20-tick duration becomes 83% or 19.92 ticks. Every rounded or limited
 gate is listed. Review these changes and explicitly accept them before
-opening. Keep the archive for any future exact work.
+opening with that option. Keep the original archive. Older Studio builds may reject projects with tick gates.
 
 ## Reproduce the checks
 

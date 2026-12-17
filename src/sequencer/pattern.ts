@@ -2,7 +2,13 @@ import { instrument, type Instrument } from './instrument.ts'
 import { byNote } from '../midi/profile.ts'
 import { stepsPerBar } from './timing.ts'
 
-export interface Hit { velocity: number, probability: number, duration: number }
+export interface Hit { velocity: number, probability: number, duration: number, ticks?: number }
+
+// Native local gates are in 96 PPQN, independent of shuffled step length.
+// The percent gate remains the bounded fallback for MIDI and older edits.
+export function localGate(h:Hit,duration:number,straight:number) {
+  return h.ticks===undefined?duration*h.duration/100:straight*h.ticks/24
+}
 export type Voice = 'Kick' | 'Clap' | 'Open hat' | 'Closed hat' | 'Perc' | 'Tom'
 export const voices: Voice[] = ['Kick','Clap','Open hat','Closed hat','Perc','Tom']
 export interface Track {

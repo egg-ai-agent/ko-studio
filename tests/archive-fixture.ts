@@ -2,7 +2,7 @@ import { crc32 as checksum,deflateRawSync } from 'node:zlib'
 import { example } from '../src/samples/examples.ts'
 
 // Synthetic test data only. No hardware dumps, no actual device IDs or personal data.
-export function projectFixture(mode:'mixed'|'notes'|'folders'|'recent'='mixed') {
+export function projectFixture(mode:'mixed'|'notes'|'folders'|'recent'|'prefixes'='mixed') {
   const settings=Buffer.alloc(222,0x7b)
   settings.writeFloatLE(126,4)
   const pad=Buffer.alloc(26)
@@ -24,6 +24,12 @@ export function projectFixture(mode:'mixed'|'notes'|'folders'|'recent'='mixed') 
     entries.clear()
     entries.set('pads',Buffer.alloc(0))
     entries.set('patterns',Buffer.alloc(0))
+  }
+  if(mode==='prefixes') {
+    entries.delete('patterns/a01')
+    entries.set('patterns/a22', Buffer.concat([Buffer.from([1,1,12,0,0,0]),Buffer.alloc(82)]))
+    entries.set('patterns/b04', Buffer.concat([Buffer.from([1,1,4,0,35,0]),Buffer.alloc(26)]))
+    scenes.set([22,4,6,6,4,4],7+5*6)
   }
   if(mode==='recent') {
     entries.delete('opaque')

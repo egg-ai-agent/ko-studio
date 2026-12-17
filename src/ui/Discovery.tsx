@@ -54,7 +54,7 @@ export function Discovery({ studio, idle, setChecking }: Props) {
     try {
       const identity = await discoverFirmware(controller.signal, report)
       if (controller.signal.aborted) throw new DiscoveryError('Firmware check cancelled.')
-      show({ ...identity, time: new Date().toLocaleTimeString() })
+      show({ ...identity, time: new Date().toLocaleString() })
     } catch (error) {
       fail(error instanceof DiscoveryError ? error.message : 'Could not verify firmware.')
     } finally {
@@ -87,7 +87,7 @@ export function Discovery({ studio, idle, setChecking }: Props) {
       {result ? <>
         <b>{result.product} · OS {result.os}</b>
         <div>{result.sku} · {result.mode} mode · SW {result.software}</div>
-        <div>Last checked {result.time} · Session closed</div>
+        <div>USB identity verified {result.time} · Session closed</div>
       </> : <strong>{progress || error || 'Firmware unchecked'}</strong>}
     </div>
   </section>

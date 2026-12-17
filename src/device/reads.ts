@@ -76,6 +76,7 @@ export async function inspectBackup(file:Blob) {
     throw Error('Unknown backup format or missing firmware metadata.')
   const model=typeof meta.device_name==='string'?meta.device_name.slice(0,40):'unknown'
   if(/EP[ -]?\d+/i.test(model) && !/\bEP[ -]?133\b/i.test(model)) throw Error('This backup identifies a different EP model.')
-  return {session,projects,samples,model,version:String(meta.device_version),kind:String(meta.pak_type),
+  const generated=typeof meta.generated_at==='string' && /^[A-Za-z0-9 ,:+.\-]{4,40}$/.test(meta.generated_at)?meta.generated_at:undefined
+  return {session,projects,samples,model,generated,version:String(meta.device_version),kind:String(meta.pak_type),
     sku:typeof meta.device_sku==='string'?meta.device_sku.slice(0,32):'unknown'}
 }

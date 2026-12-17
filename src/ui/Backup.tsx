@@ -11,6 +11,8 @@ import { shelf } from '../samples/shelf.ts'
 import { kits, makeKit } from '../sequencer/kits.ts'
 import type { Studio } from '../sequencer/studio.ts'
 import { ArchiveCopy } from './ArchiveCopy.tsx'
+import { catalogue, family, matches, type Catalogue } from '../device/catalogue.ts'
+import { NativeMembers } from './NativeMembers.tsx'
 import './archive.css'
 
 type Source=Awaited<ReturnType<typeof readSource>>
@@ -27,6 +29,11 @@ export const BackupPanel=memo(function BackupPanel({studio,showStudio}:Props) {
   const [index,pick]=useState(0)
   const [bankIndex,setBank]=useState(0)
   const [group,setGroup]=useState<Group|'All'>('All')
+  const [lookup,indexSounds]=useState<Catalogue>()
+  const [progress,update]=useState(0)
+  const [category,categorise]=useState('')
+  const [format,filterFormat]=useState('')
+  const [assignment,filterUse]=useState('')
   const [query,search]=useState('')
   const [source,setSource]=useState<Source>()
   const [name,rename]=useState('')
@@ -50,6 +57,11 @@ export const BackupPanel=memo(function BackupPanel({studio,showStudio}:Props) {
     setBackup(undefined)
     setProject(undefined)
     search('')
+    indexSounds(undefined)
+    update(0)
+    categorise('')
+    filterFormat('')
+    filterUse('')
     select(0)
     report('')
   }
@@ -146,7 +158,11 @@ export const BackupPanel=memo(function BackupPanel({studio,showStudio}:Props) {
   const diff=project && native && comparePattern(ws.doc.pattern,project,native)
   const issues=project && native && gridIssues(project,native)
   const bank=banks[bankIndex]
+  const categories=backup?[...new Set([...backup.samples.values()].map(s=>family(s.name)))].sort():[]
+  const formats=lookup?[...new Set(lookup.formats.values())].sort():[]
+  const uses=lookup&&source?lookup.uses.get(source.slot):undefined
   const results=backup && [...backup.samples].filter(([id,s])=>
+    (!category||family(s.name)===category) && matches(lookup,id,slot,format,assignment) &&
     (String(id).padStart(3,'0')+' '+s.name).toLowerCase().includes(query.toLowerCase().trim())).sort(([a],[b])=>a-b)
   return <section className="drawer backup" aria-label="Offline backup inspector"
     onKeyDown={e=>{if(e.key!=='Escape') e.stopPropagation()}}>
@@ -160,6 +176,8 @@ export const BackupPanel=memo(function BackupPanel({studio,showStudio}:Props) {
     {!backup && <p>Choose an EP-133 archive on this Mac. Inspection stops playback. Nothing is uploaded or sent to the sampler.</p>}
     {backup && <>
       <p><b>{backup.kind} · {backup.model} · {backup.sku} · captured OS {backup.version}</b> · {backup.samples.size} WAV entries · {backup.projects.size} projects</p>
+      <p>{backup.kind==='factory'?'Factory archive':backup.kind==='project'?'Project backup':'User backup'}
+        {' · '}{backup.generated??'Date unlisted'} · Archive metadata only. Local copies become independent Studio projects.</p>
       <p>Archive only · confirm the EP-133 model. These slots, storage and settings may differ from the connected device.</p>
       <div className="drawer-heading archive-tabs">{[...backup.projects.keys()].sort().map(n=>
         <button key={n} className="control" disabled={busy} aria-pressed={slot===n} onClick={()=>read(n)}>P0{n}</button>)}
@@ -198,13 +216,39 @@ export const BackupPanel=memo(function BackupPanel({studio,showStudio}:Props) {
               <input type="search" aria-label="Search backup sounds" placeholder="Name or slot" value={query}
                 onChange={e=>search(e.target.value)}/>
             </div>
-            <select className="archive-list" aria-label="Inspect backup sound" value={source?.slot??''} disabled={busy}
+            <div className="archive-filters">
+              <select aria-label="Estimated category" value={category} onChange={e=>categorise(e.target.value)}>
+                <option value="">All categories · by name</option>
+                {categories.map(c=><option key={c}>{c}</option>)}
+              </select>
+              {!lookup?<button className="control" disabled={busy} onClick={()=>void run(async()=>{
+                stop()
+                try {
+                  const result=await catalogue(backup,update)
+                  if(session.current===backup) indexSounds(result)
+                } finally {update(0)}
+              })}>{progress?'Indexing '+progress+' / '+backup.samples.size:'Index formats & pads'}</button>:<>
+                <select aria-label="Archive format" value={format} onChange={e=>filterFormat(e.target.value)}>
+                  <option value="">All formats</option>
+                  {formats.map(f=><option key={f}>{f}</option>)}
+                </select>
+                <select aria-label="Archive assignment" value={assignment} onChange={e=>filterUse(e.target.value)}>
+                  <option value="">All assignments</option>
+                  <option value="used">Assigned in archive</option>
+                  <option value="unused">No known assignment</option>
+                  <option value="here" disabled={!slot}>In selected project</option>
+                </select>
+              </>}
+            </div>
+            {!!lookup?.incomplete.length && <p>Incomplete pad data in P0{lookup.incomplete.join(', P0')}. Free slots unknown.</p>}
+            <select className="archive-list" aria-label="Inspect backup sound" value={results.some(([id])=>id===source?.slot)?source?.slot:''} disabled={busy}
               onChange={e=>choose(Number(e.target.value))}>
               <option value="" disabled>{results.length?'Inspect sound…':'No matching WAVs'}</option>
               {results.map(([id,s])=><option key={id} value={id}>{String(id).padStart(3,'0')} · {s.name}</option>)}
             </select>
             <div className="archive-screen">
               {source?<><b>{source.slot} · {backup.samples.get(source.slot)?.name} · {source.sound.rate} Hz · {source.sound.channels.length} ch · {source.sound.channels[0].length} frames</b>
+                {lookup && <span className="archive-uses">{lookup.formats.get(source.slot)} · {uses?.map(u=>'P0'+u.project+' '+u.pad).join(' / ')||'No known assignment'}</span>}
                 <svg viewBox="0 0 320 60" preserveAspectRatio="none" aria-label="Sample peaks">
                   {source.peaks.map((peak,x)=><path key={x} d={'M'+(4*x+2)+' '+(30-peak*29)+'v'+Math.max(1,peak*58)}/>)}
                 </svg>
@@ -244,13 +288,14 @@ export const BackupPanel=memo(function BackupPanel({studio,showStudio}:Props) {
     {backup && project && !project.directoriesOnly && <>
       <p>{project.bpm?project.bpm+' BPM':'Tempo unlisted'} · {project.assignments.size} pad records · {project.patterns.length} decoded patterns · {project.scenes.length} populated scenes · Song order {project.song.join(' → ')||'unknown'} · {project.unknown.length} opaque members</p>
       {!!project.opaquePatterns.length && <p>Patterns present with undecoded notes · {project.opaquePatterns.map(p=>p.label).join(', ')}</p>}
+      <NativeMembers project={project} key={slot}/>
       <details><summary>Pad assignments and scenes</summary>
         <div className="archive-pads">{[...project.assignments].map(([note,p])=>
           <span key={note}>{address(note)} · {p.slot ? p.slot+' '+(backup.samples.get(p.slot)?.name??'unlisted'):'Empty'}</span>)}</div>
         {project.scenes.map(s=><p key={s.number}>Scene {s.number} · A–D {s.patterns.join(' / ')} · {s.meter}</p>)}
       </details>
       {native && diff && <>
-        <label>Compare to Studio <select aria-label="Backup pattern" value={index} disabled={busy}
+        <label>Compare to local Studio project <select aria-label="Backup pattern" value={index} disabled={busy}
           onChange={e=>{pick(Number(e.target.value));report('')}}>
           {project.patterns.map((p,i)=><option key={i} value={i}>{p.group}{p.number} · {p.bars} bars</option>)}
         </select></label>
@@ -264,8 +309,8 @@ export const BackupPanel=memo(function BackupPanel({studio,showStudio}:Props) {
           </div>
           <p>Reverse check for a straight Studio grid · {issues?.join(' · ')||'No note conflicts detected'}. Sounds and scene changes excluded.</p>
         </details>
-        <details><summary>Captured notes · 96 ticks per beat</summary>
-          <div className="archive-pads">{native.notes.map(n=><span key={n.offset}>{address(n.note)} · tick {n.tick} · pitch {n.pitch} · velocity {n.velocity} · length {n.duration}</span>)}</div>
+        <details><summary>Decoded notes · legacy layout · 96 ticks per beat</summary>
+          <div className="archive-pads">{native.notes.map(n=><span key={n.offset}>{address(n.note)} · tick {n.tick} · pitch {n.pitch} · velocity {n.velocity} · length {n.duration} · flag {n.flag} (unknown) · offset {n.offset}</span>)}</div>
         </details>
         <ArchiveCopy key={slot+'-'+index} {...{backup,project,slot,copy,busy}} selection={{pattern:native}}/>
       </>}
