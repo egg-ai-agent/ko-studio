@@ -5,10 +5,12 @@ import { Icon } from './Icon.tsx'
 interface ConnectionProps {
   state: SessionState
   session: MidiSession
+  samples: boolean
+  switchView: (samples:boolean) => void
   openGuide: () => void
 }
 
-export function Connection({ state, session, openGuide }: ConnectionProps) {
+export function Connection({ state, session, openGuide, samples, switchView }: ConnectionProps) {
   const { phase, input, output } = state
   const enabled = phase === 'enabled'
   const pending = phase === 'requesting' || input.opening || output.opening
@@ -22,6 +24,11 @@ export function Connection({ state, session, openGuide }: ConnectionProps) {
         <h1>KO Studio</h1>
       </div>
       <span className="model">EP-133 K.O. II</span>
+      <nav className="segments workspace" aria-label="Workspace">
+        <button aria-pressed={!samples} onClick={()=>switchView(false)}>Sequencer</button>
+        <button aria-pressed={samples} onClick={()=>switchView(true)}
+          title="Local WAV editor · stops playback and disarms recording"><Icon name="pulse" size={16}/>Samples</button>
+      </nav>
       <div className={'status' + (input.name || output.name ? ' live' : '')} role="status">
         <i/>{status}
       </div>
@@ -71,6 +78,10 @@ export function Guide({ close }: { close: () => void }) {
     <p>Play Classic house at 126 BPM. With no MIDI output the sequencer uses local drum previews.
       Drag to paint steps. Shift-click a hit to edit velocity, chance and duration.
       Try Academy for a guided beat, or Library to save a named copy.</p>
+    <h3>Edit a sound</h3>
+    <p>Samples stops the sequencer and disarms recording. Drop a WAV or choose a listening
+      example. Drag across the waveform, adjust the fades and audition through your system
+      output. Save a local copy before changing sounds. Export WAV renders a new file.</p>
     <h3>Try a pad</h3>
     <p>Press a pad to see its note in the display. With no MIDI output, events are marked
       <b> SIM</b> and stay in this browser. The graphic responds to notes. USB monitoring is separate. Choose Find audio, check EP-133 → Mac mini Speakers and click Monitor. On the tested unit, turning the sampler volume to zero leaves USB audio audible.</p>

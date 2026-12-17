@@ -13,9 +13,13 @@ export function original(sound:Sound): Edit {
   return {start:0,end:sound.channels[0].length,fadeIn:0,fadeOut:0,gain:0}
 }
 
+export function sameEdit(a:Edit,b:Edit) {
+  return a.start===b.start && a.end===b.end && a.fadeIn===b.fadeIn && a.fadeOut===b.fadeOut && a.gain===b.gain
+}
+
 export function validateEdit(sound:Sound, edit:Edit) {
   const {start,end,fadeIn,fadeOut,gain} = edit
-  if (![start,end,fadeIn,fadeOut].every(Number.isInteger) ||
+  if (Object.keys(edit).length !== 5 || ![start,end,fadeIn,fadeOut].every(Number.isInteger) ||
       start < 0 || end > sound.channels[0].length || end <= start ||
       Math.min(fadeIn,fadeOut) < 0 || fadeIn+fadeOut >= end-start ||
       !Number.isFinite(gain) || gain < -60 || gain > 60)

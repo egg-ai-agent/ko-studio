@@ -1,5 +1,5 @@
 import { AudioStrip } from './ui/AudioStrip.tsx'
-import { memo, StrictMode, useEffect, useState, useSyncExternalStore } from 'react'
+import { Activity, memo, StrictMode, useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MidiSession } from './midi/session.ts'
 import type { Group } from './midi/profile.ts'
@@ -12,6 +12,7 @@ import './style.css'
 
 import { Studio } from './sequencer/studio.ts'
 import { Sequencer } from './ui/Sequencer.tsx'
+import { Samples } from './ui/Samples.tsx'
 
 const session = new MidiSession()
 const studio = new Studio(session)
@@ -50,6 +51,7 @@ function useMidi() {
 function App() {
   const state = useMidi()
   const [guide, setGuide] = useState(false)
+  const [samples, showSamples] = useState<boolean>()
   const [group, setGroup] = useState<Group>('A')
   const work = studio.workspace
   const {channel, velocity, numbers} = useSyncExternalStore(work.subscribe, work.snapshot).doc.prefs
@@ -58,11 +60,17 @@ function App() {
   const setNumbers = (value:boolean) => work.edit(d=>{d.prefs.numbers=value})
 
   return <main>
-    <Connection state={state} session={session} openGuide={() => {
+    <Connection state={state} session={session} samples={!!samples} switchView={next => {
+      if (next === !!samples) return
+      if (next) studio.stop()
+      showSamples(next)
+    }} openGuide={() => {
       session.releaseAll()
       setGuide(true)
     }}/>
     <AudioStrip/>
+    {samples !== undefined && <Samples active={samples}/>}
+    <Activity mode={samples ? 'hidden' : 'visible'}>
     <Board studio={studio} routes={state.input.name+'|'+state.output.name}/>
     <div className="pads-title"><h2>Performance pads</h2><span>Channel and velocity · MIDI out</span></div>
     <section className="deck" aria-label="MIDI controls">
@@ -82,6 +90,7 @@ function App() {
       </div>
     </div>
     <Monitor history={state.history} session={session} />
+    </Activity>
     {guide && <Guide close={() => setGuide(false)}/>}
   </main>
 }
