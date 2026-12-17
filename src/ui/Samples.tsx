@@ -8,6 +8,8 @@ import { original, sameEdit, type Edit } from '../samples/edit.ts'
 import { maxBytes, readWave } from '../samples/wave.ts'
 import { shelf } from '../samples/shelf.ts'
 import { SampleEditor } from './SampleEditor.tsx'
+import { Synth } from './Synth.tsx'
+import { synthesise } from '../samples/synthesis.ts'
 import { Icon } from './Icon.tsx'
 import './samples.css'
 
@@ -34,7 +36,7 @@ export const Samples = memo(function Samples({active,work,target,back}:Props) {
   const [drag,highlight] = useState(false)
   const [saved,setSaved] = useState(clip.edit)
   const [edit,setEdit] = useState(clip.edit)
-  const [origin,setOrigin] = useState<'example'|'file'|'saved'|'track'>('example')
+  const [origin,setOrigin] = useState<'example'|'file'|'saved'|'track'|'synth'>('example')
   const [savedName,setSavedName] = useState('')
   const [serial,reset] = useState(0)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -136,6 +138,7 @@ export const Samples = memo(function Samples({active,work,target,back}:Props) {
       <button className="control dark import-wave" disabled={busy} onClick={()=>fileInput.current?.click()}>
         + Import WAV</button>
       <p>Or drop a mono or stereo WAV here. Up to 15 s · 24 MiB.</p>
+      <Synth busy={busy} create={(name,patch)=>load('synth',()=>openFile(name,synthesise(patch)))}/>
       <h3>Listening examples</h3>
       <div className="sound-list">{examples.map((name,index)=>
         <button key={name} disabled={busy} aria-pressed={origin==='example' && name===clip.name && !savedName}

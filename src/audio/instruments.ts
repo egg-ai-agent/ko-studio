@@ -102,9 +102,24 @@ export function victims<T extends Lifetime>(pool:T[],start:number,group:number,l
   return cut
 }
 
+// 24 bounded, reusable waveshapes. Zero dB bypasses the node entirely.
+const curves=new Map<number,Float32Array<ArrayBuffer>>()
+export function driveCurve(db:number) {
+  if(!Number.isInteger(db)||db<1||db>24) throw Error('Invalid drive.')
+  let curve=curves.get(db)
+  if(!curve) {
+    const gain=10**(db/20)-1
+    curve=Float32Array.from({length:1025},(_,n)=>Math.tanh(gain*(n/512-1))/Math.tanh(gain))
+    curves.set(db,curve)
+  }
+  return curve
+}
+
 interface Playing extends Lifetime {
+  dispose:()=>void
   source:AudioBufferSourceNode
-  envelope:GainNode
+  cutoff:GainNode
+  fadeAt?:number
   owner?:string
 }
 
@@ -120,14 +135,17 @@ export class VoiceBus {
     this.master.connect(ctx.destination)
   }
   private cut(v:Playing,at:number,fade=.003) {
-    if(v.end<=at) return
+    if(v.end<=at || (v.fadeAt!==undefined && v.fadeAt<=at)) return
     const end=Math.min(v.end,at+fade)
-    const param=v.envelope.gain
-    param.cancelAndHoldAtTime(at)
-    param.linearRampToValueAtTime(0,end)
+    // A ramp on the main envelope can start at its previous breakpoint,
+    // attenuating the entire preceding beat. Anchor a separate fade at the cut.
+    const param=v.cutoff.gain
+    param.cancelScheduledValues(at)
+    param.setValueAtTime(fade?1:0,at)
+    if(fade) param.linearRampToValueAtTime(0,end)
     v.source.stop(end)
     v.end=end
-    v.owner=undefined
+    v.fadeAt=at
   }
   hit(buffer:AudioBuffer,i:Instrument,velocity:number,start:number,gate:number,owner?:string) {
     const ctx=this.ctx
@@ -155,15 +173,34 @@ export class VoiceBus {
     }
     const pan=ctx.createStereoPanner()
     pan.pan.value=i.pan/100
-    source.connect(envelope).connect(pan).connect(this.master)
-    const voice:Playing={start,end,group:i.choke,source,envelope,owner:i.gated?owner:undefined}
-    this.pool.add(voice)
-    source.onended=()=>{
-      this.pool.delete(voice)
-      source.disconnect()
-      envelope.disconnect()
-      pan.disconnect()
+    const tone=i.tone
+    const chain:AudioNode[]=[source]
+    if(tone && !tone.bypass) {
+      if(tone.filter!=='off') {
+        const filter=ctx.createBiquadFilter()
+        filter.type=tone.filter
+        filter.frequency.value=Math.min(ctx.sampleRate*.49,tone.cutoff)
+        filter.Q.value=tone.resonance
+        chain.push(filter)
+      }
+      if(tone.drive) {
+        const shaper=ctx.createWaveShaper()
+        shaper.curve=driveCurve(tone.drive)
+        shaper.oversample='2x'
+        chain.push(shaper)
+      }
     }
+    const cutoff=ctx.createGain()
+    chain.push(envelope,cutoff,pan)
+    for(let n=0;n<chain.length;n++) chain[n].connect(chain[n+1]??this.master)
+    const dispose=()=>{
+      source.onended=null
+      for(const node of chain) node.disconnect()
+      this.pool.delete(voice)
+    }
+    const voice:Playing={start,end,group:i.choke,source,cutoff,owner:i.gated?owner:undefined,dispose}
+    this.pool.add(voice)
+    source.onended=dispose
     source.start(start)
     source.stop(end)
     // A live pad can arrive earlier than a sequencer hit in the lookahead.
@@ -176,7 +213,7 @@ export class VoiceBus {
     for(const v of this.pool) if(v.owner===owner) this.cut(v,this.ctx.currentTime)
   }
   stop() {
-    for(const v of this.pool) {v.source.stop();v.source.disconnect()}
+    for(const v of this.pool) {v.source.stop();v.dispose()}
     this.pool.clear()
   }
 }
@@ -196,11 +233,15 @@ export class Instruments {
     }
     await Promise.all([ctx.resume(),this.bank.prepare(tracks,output)])
   }
-  hit(t:Track,velocity:number,at:number,gate:number,owner?:string) {
+  // Convert once per transport step. Sampling two clocks separately for
+  // each row can reorder simultaneous choke hits within one audio block.
+  deadline(at:number) {
+    return this.ctx ? this.ctx.currentTime+Math.max(0,at-performance.now())/1000 : undefined
+  }
+  hit(t:Track,velocity:number,start:number|undefined,gate:number,owner?:string) {
     const buffer=this.bank.get(t)
     if(!buffer||!this.ctx||!this.bus) return false
-    const start=this.ctx.currentTime+Math.max(0,at-performance.now())/1000
-    this.bus.hit(buffer,t.instrument,velocity,start,gate/1000,owner)
+    this.bus.hit(buffer,t.instrument,velocity,start??this.ctx.currentTime,gate/1000,owner)
     return true
   }
   release(owner:string) {this.bus?.release(owner)}

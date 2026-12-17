@@ -108,3 +108,13 @@ oldest-first stealing. Equal nonzero choke groups interrupt the earlier
 voice, with the last row winning simultaneous hits. Stop disconnects queued
 and active local sources. The earlier CoreMIDI runs remain historical
 evidence for the MIDI scheduler, without measuring integrated audio latency.
+
+A transport step now converts its deadline to the audio clock once for
+the whole local stack. A Chrome test observed identical start values for
+three local voices in a step. The choke fade uses a separate gain stage
+with an explicit point at the cut. A previous ramp could affect audio
+before the cut. With simultaneous kick and clap on beat two, the measured
+section after the previous kick ends and before beat three matches a
+solo clap sample for sample in the checked channel. This exercises the
+software mixer only. The earlier reports of possible hardware misses
+have no confirmed connection to this issue.

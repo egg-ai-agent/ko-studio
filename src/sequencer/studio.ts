@@ -66,6 +66,7 @@ export class Studio {
       step: ({ at,index,duration }) => {
         const { pattern, prefs } = work.doc
         const step = index % lengthOf(pattern)
+        const audioStart=this.local.deadline(at)
         let simultaneous = 0
         for (const h of activeTracks(pattern,step,seeded(work.doc.seed,index))) {
           // The physical instrument already sounded this overdub. Let it
@@ -84,7 +85,7 @@ export class Studio {
             simultaneous++
           } else {
             this.stats.preview++
-            if (!this.local.hit(h.track,h.velocity,at,gate))
+            if (!this.local.hit(h.track,h.velocity,audioStart,gate))
               return this.transport.stop('Sound unavailable for '+h.track.name+'. Check assignment and restart.')
           }
         }
@@ -116,7 +117,7 @@ export class Studio {
     })
     midi.onInput = (entry,status) => {
       this.transport.receive(status,entry.timestamp)
-      if(entry.note!==undefined && entry.gate && byNote.has(entry.note)) {
+      if(entry.note!==undefined && entry.gate) {
         const key='input-'+entry.channel+'-'+entry.note
         if(entry.gate==='off') this.local.release(key)
         else {
@@ -126,7 +127,7 @@ export class Studio {
           else if(this.state.controller) {
             if(['sample','preview'].includes(track.instrument.source)) {
               this.local.release(key)
-              local=this.local.hit(track,entry.velocity!,performance.now(),Infinity,key)?'triggered':'missing'
+              local=this.local.hit(track,entry.velocity!,undefined,Infinity,key)?'triggered':'missing'
               if(local==='missing') this.set({message:'Local sound missing. Check the pad assignment.'})
             } else local='external'
           }
@@ -201,7 +202,7 @@ export class Studio {
     try {
       await this.local.ready([t],this.midi.hasOutput)
       if(token!==this.serial) return
-      this.local.hit(t,velocity,performance.now(),owner && this.pads.has(owner)?Infinity:300,owner)
+      this.local.hit(t,velocity,undefined,owner && this.pads.has(owner)?Infinity:300,owner)
     } catch(error) {this.set({message:String(error)})}
   }
 

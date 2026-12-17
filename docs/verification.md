@@ -1,5 +1,31 @@
 # Verification record
 
+## First Phase 3C sound design milestone · 17 December 2026
+
+**82 checks passed** including all existing tests, 50 Node tests in total
+and 32 Chrome tests. TypeScript and the production build passed. Layouts
+were checked in isolated Chrome from 320 to 1290 CSS pixels. The original
+portable project and the new Bass mix both opened on the updated build.
+
+- A generated one-second A1 sine at 48 kHz had 55 positive crossings.
+  Kick and bass fixtures have zero endpoints. Drive curves are bounded,
+  symmetric, monotonic and cached. Project and kit tests exercise old
+  data, invalid parameters and optional effect settings.
+- The browser high-pass render reduced the bass peak to less than a
+  tenth of dry. Drive raised the low-pass example peak. Bypass after
+  reload reproduced the original checked channel exactly. The real-time
+  graph created the drive node and disposed of it on Stop. A separate
+  [timing check](timing.md) caught and fixed a premature choke fade.
+- In a clean profile the generated Night shift Bass mix routed six
+  simulated physical pad taps locally. Play produced no MIDI sends with
+  a simulated output available. Undo restored Classic house. The stereo
+  WAV has 365,714 frames, 48 kHz, 16-bit PCM and a measured peak of
+  −11.50 dBFS. A separate WAV reader confirmed these figures. Reproduce
+  with `KO_BASS_MIX=1 npm run test:e2e -- e2e/integration.spec.ts -g 'Night shift'`.
+  This regenerates the ignored bass demo files under private/.
+- This suite used simulated ports and isolated live audio. The physical
+  acceptance items below remain open.
+
 ## Controller feedback and offline discovery · 17 December 2026
 
 The owner heard Mac audio from physical pads and saw the Local meter pulse.

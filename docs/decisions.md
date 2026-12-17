@@ -78,3 +78,13 @@ the adapter to correlated, bounded metadata, sound and project reads.
 Keep the transport and ordinary MIDI client independent. Hardware version,
 capacity and provenance cannot be inferred from a ZIP file. The offline
 diff has no apply action. See [read boundaries](device-research.md).
+
+## ADR 009 · Render synthesis to source and process the instrument
+
+Generate bounded kick and bass one-shots as original WAV assets. This
+keeps saved projects independent of later changes to synthesis code.
+Recipe editing after restore remains a limitation. Keep filter and drive
+on the instrument so two pads sharing a revision can sound different.
+Optional settings allow existing projects and kits to load dry. The live
+and offline graph is shared. Use an independent short gain envelope for
+choke and gate release so a future cut cannot modify an earlier attack.

@@ -137,10 +137,9 @@ small static build. Node's built-in test runner executes erasable TypeScript.
 Playwright tests browser input, DOM behaviour and routing separately from
 physical checks. Fonts, icons and the display are local CSS and SVG.
 
-Native Web Audio is the reference candidate for future synthesis and offline
-rendering. [Tone.js](https://github.com/Tonejs/Tone.js) offers musical time,
+Native Web Audio now handles instrument playback and offline rendering. [Tone.js](https://github.com/Tonejs/Tone.js) offers musical time,
 a transport, instruments and effects. Its transport and lookahead would add
-another timing model before clock ownership has been established.
+a second timing model to the existing transport.
 [Howler](https://github.com/goldfire/howler.js) is useful for sample playback
 and sprites but does not solve device routing or clock alignment. Defer both.
 Compare timing, cancellation, bundle impact and offline rendering in a
@@ -164,3 +163,18 @@ a transport stop before heavy reads. See [device research](device-research.md).
 Incoming MIDI attacks are published separately from held-pad snapshots.
 The readout stays visible after release. Visual feedback never schedules
 an extra voice or changes the selected mixer strip.
+
+## Local sound design
+
+The one-shot generator computes an integrated pitch sweep for the kick
+and a fundamental with decaying harmonics for bass. It creates a new WAV
+on demand. Night shift prepares five distinct assets for six assignments,
+including two different trims of one hat, using the normal digest store.
+
+For each software note, VoiceBus connects a buffer source, optional
+BiquadFilter and WaveShaper, amplitude envelope, independent cut envelope,
+stereo panner and master. Identical drive values reuse a bounded table
+of 1,025-point symmetric curves. The shaper uses 2× oversampling. No
+effect has a separate transport or post-note delay. Choke and release
+fades start at their own deadlines. Natural completion and explicit
+cancellation disconnect every per-voice node.

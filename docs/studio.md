@@ -101,3 +101,33 @@ Assign affects that pad alone.
   A fresh Play and the render start at the same probability seed. The
   optional two-second tail adds no further notes. USB, click and live pads
   are excluded. Render rejects a silent or overloaded mix.
+
+## Shape the mix
+
+**Library → Open Night shift** creates the four-bar Bass mix with six
+editable, local sounds. It replaces the working pattern with Undo
+available. Save your current project first to retain it across a reload.
+Close Library and press Play. Try muting the bass, then bringing it back
+on the next bar. To hear the kit alone, keep hardware recording, sampling
+and Keys off, USB monitoring stopped and MIDI output Off. Pad input is
+optional. The original four-sound test project remains a separate file.
+
+| Pad | Sound | Try this |
+| --- | --- | --- |
+| A1 | Sub pulse | Listen to the steady four beats per bar. |
+| A2 | Dry clap | Count beats two and four. Hear the extra pickup at the end. |
+| A3 | Silver hat | The open hat sits between kicks. |
+| A4 | Tight hat | A short edit of the same source cuts off the open hat in choke group 1. |
+| A5 | Wood block | Centre Pan and compare its position with the original. |
+| A6 | Round bass | Solo this row and open Filter & drive. Compare the dry and processed sound with Bypass. |
+
+A low-pass filter reduces frequencies above Cutoff. High-pass reduces
+frequencies below it. Resonance emphasises the region near the cutoff.
+Drive adds saturation and can increase perceived loudness. Lower Level
+before raising Drive or Resonance. Use Bypass to compare with the original
+at a similar listening level. The settings apply to new local attacks,
+including the stereo render. The sampler and USB monitor stay independent.
+
+Tune speeds up or slows down the sound. Up 12 semitones doubles speed and
+halves duration. Pitch shifting at a fixed duration and stretching time
+while retaining pitch remain future work.

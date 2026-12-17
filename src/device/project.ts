@@ -99,6 +99,9 @@ export function comparePattern(current:Pattern,backup:ReturnType<typeof inspectP
       const position=step*24+(step%2?swing:0)
       const length=(24+(step%2?-swing:swing))*h.duration/100
       if(!Number.isInteger(position)||!Number.isInteger(length)) reasons.add('Timing rounded to device ticks')
+      const tone=t.instrument.tone
+      if(tone && !tone.bypass && (tone.filter!=='off'||tone.drive) && t.instrument.source!=='midi')
+        reasons.add('Local filters and drive excluded')
       if(t.instrument.source!=='midi' && (t.instrument.tune||t.instrument.choke||t.instrument.pan||
           t.instrument.gated||t.instrument.level||t.instrument.attack||t.instrument.release))
         reasons.add('Software mixer, tune, choke and envelopes require review')

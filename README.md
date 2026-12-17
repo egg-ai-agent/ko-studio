@@ -4,7 +4,7 @@ KO Studio is a local-first EP-133 workstation for playing pads, hearing
 USB audio on the Mac, making drum patterns and editing short WAV files.
 The [integrated kit and project workflow](docs/studio.md) is available while
 [Phase 2 physical acceptance](docs/phase2-acceptance.md) remains open.
-See the [Phase 2 report](docs/phase2-report.md) and [verification record](docs/verification.md).
+See the [integrated workstation report](docs/phase3b-report.md), [Phase 2 report](docs/phase2-report.md) and [verification record](docs/verification.md).
 
 ![Night shift with four assigned samples](docs/studio-3b.png)
 
@@ -20,9 +20,12 @@ npm run dev
 Open [KO Studio on this Mac](http://127.0.0.1:5173/) in Chrome. The dev server
 binds to loopback. Once dependencies are installed, no internet connection,
 external service or account is needed. Patterns autosave locally per browser origin.
-For a first beat without hardware, leave MIDI disconnected and press Play.
+For a first local session, choose **Library → Open Night shift**, return
+to Sequencer and press Play. Save existing work first. Undo restores the
+previous pattern during the session. Try A1–A6 and select the source
+below Bass to explore Filter & drive.
 Auto uses original preview drums when disconnected. Sample tracks play the assigned audio. Try Academy for Week 1 exercises.
-Use Library to save snapshots and export a portable JSON file.
+Use Library to save snapshots and export a portable project with audio. JSON holds references only.
 
 Choose **Samples** to try the original drum examples or drop in a WAV.
 Trim, fade and normalise a sound, then choose **Save copy** to keep a

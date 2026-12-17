@@ -21,6 +21,7 @@ async function isolated(page:Page) {
         const body=document.body.dataset
         body.hits=String(Number(body.hits??0)+1)
         body.last=String(this.buffer?.length)
+        if(Number(body.hits)<=12) body.starts=(body.starts??'')+String(args[0])+','
       }
       return start.apply(this,args)
     }
@@ -174,6 +175,8 @@ test('controller opt-in, virtual and keyboard playback, MIDI isolation and hybri
   await expect(page.locator('.last-pad')).toContainText('A1 · CH 01 · velocity 120 · Kick / House kick · Local trigger')
   await page.evaluate(()=>window.device.receive([145,83,64]))
   await expect(page.locator('.last-pad')).toContainText('D9 · CH 02 · velocity 64 · No track assigned')
+  await page.evaluate(()=>{window.device.receive([145,83,0]);window.device.receive([144,24,70]);window.device.receive([144,24,0])})
+  await expect(page.locator('.last-pad')).toContainText('MIDI 24 · CH 01 · velocity 70 · Outside the standard pad map')
   expect(await hits()).toBe(4)
   expect(await page.evaluate(()=>window.device.sent)).toHaveLength(0)
   await press(page,'Play')
@@ -254,4 +257,127 @@ test('linked revision updates only the participating pads and assignments remain
   await expect(button(page,'Mix track 2')).toContainText('House kick')
   await press(page,'Redo')
   await expect(button(page,'Mix track 1')).toContainText('Short kick')
+})
+
+async function renderLeft(page:Page) {
+  const file=await download(page,'Render stereo WAV')
+  const chunks:Buffer[]=[]
+  for await(const chunk of await file.createReadStream()) chunks.push(chunk)
+  return readWave(Uint8Array.from(Buffer.concat(chunks)).buffer).channels[0]
+}
+
+test('synthesised bass, filter, drive, live node cleanup and a dry bypass after reload',async({page})=>{
+  await page.addInitScript(()=>{
+    const original=AudioNode.prototype.disconnect
+    AudioNode.prototype.disconnect=function(this:AudioNode) {
+      if(this instanceof WaveShaperNode && this.context instanceof AudioContext)
+        document.body.dataset.disposed='yes'
+      return Reflect.apply(original,this,arguments)
+    } as typeof original
+    const create=AudioContext.prototype.createWaveShaper
+    AudioContext.prototype.createWaveShaper=function() {
+      document.body.dataset.drive='yes'
+      return create.call(this)
+    }
+  })
+  await isolated(page)
+  await press(page,'Samples')
+  await page.locator('.synth summary').click()
+  await page.getByLabel('Harmonics').press('Home')
+  await press(page,'Create sound')
+  await expect(page.getByLabel('Sample name')).toHaveValue('Bass A1')
+  await press(page,'Assign')
+  await expect(page.getByText(/Assigned Bass A1/)).toBeVisible()
+  await press(page,'Back to Studio')
+  await press(page,'solo track 1')
+  await press(page,'Render')
+  const peak=(array:Float32Array)=>array.reduce((p,v)=>Math.max(p,Math.abs(v)),0)
+  const dry=await renderLeft(page)
+  await page.locator('.tone summary').click()
+  await page.getByLabel('Track filter').selectOption('highpass')
+  const thin=await renderLeft(page)
+  expect(peak(thin)).toBeLessThan(peak(dry)*.1)
+  await page.getByLabel('Track filter').selectOption('lowpass')
+  await page.getByLabel('Track Drive').press('End')
+  const loud=await renderLeft(page)
+  expect(peak(loud)).toBeGreaterThan(peak(dry)*1.1)
+  await press(page,'Play')
+  await expect(page.locator('body')).toHaveAttribute('data-drive','yes')
+  await press(page,'Stop')
+  await expect(page.locator('body')).toHaveAttribute('data-disposed','yes')
+  await page.reload()
+  await page.locator('.tone summary').click()
+  await expect(page.getByLabel('Track Drive')).toHaveValue('24')
+  await expect(page.getByLabel('Track filter')).toHaveValue('lowpass')
+  await press(page,'Bypass')
+  await press(page,'Render')
+  expect(Buffer.from((await renderLeft(page)).buffer).equals(Buffer.from(dry.buffer))).toBeTruthy()
+})
+
+test('all local voices on a live step receive one identical Web Audio deadline',async({page})=>{
+  await isolated(page)
+  await press(page,'Clap step 1')
+  await press(page,'Open hat step 1')
+  await press(page,'Play')
+  await expect.poll(()=>page.evaluate(()=>Number(document.body.dataset.hits??0))).toBeGreaterThanOrEqual(3)
+  await press(page,'Stop')
+  const starts=await page.evaluate(()=>document.body.dataset.starts!.split(',').slice(0,3).map(Number))
+  expect(starts[0]).toBeGreaterThanOrEqual(0)
+  expect(new Set(starts).size).toBe(1)
+})
+
+test('two simultaneous hits in a choke group render only the last voice', async({page})=>{
+  await isolated(page)
+  await press(page,'solo track 1')
+  await press(page,'solo track 2')
+  await page.getByLabel('Track Choke').press('ArrowRight')
+  await press(page,'Mix track 2')
+  await page.getByLabel('Track Choke').press('ArrowRight')
+  await press(page,'Render')
+  const paired=await renderLeft(page)
+  await press(page,'solo track 1')
+  const clap=await renderLeft(page)
+  // The kick plays on beat 1. After it ends, the entire second beat
+  // must be identical to the solo clap, even with both attacks enabled.
+  const beat=Math.round(48000*60/126)
+  expect(paired.subarray(0,beat).some(v=>v!==0)).toBeTruthy()
+  const start=beat+2400
+  expect(clap.subarray(start,beat*2).some(v=>v!==0)).toBeTruthy()
+  expect(Buffer.from(paired.slice(start,beat*2).buffer).equals(Buffer.from(clap.slice(start,beat*2).buffer))).toBeTruthy()
+})
+
+test('Night shift loads six local pads, plays with no MIDI sends, bounces and restores the previous pattern',async({page})=>{
+  await isolated(page)
+  await press(page,'Connect MIDI')
+  await press(page,'Library')
+  await press(page,'Open Night shift')
+  await expect(page.getByText(/Night shift loaded/)).toBeVisible()
+  await expect(button(page,'Mix track 6')).toContainText('Round bass')
+  await expect(page.locator('.source-badge svg')).toHaveCount(6)
+  await press(page,'Pad input')
+  await expect(button(page,'Pad input')).toHaveAttribute('aria-pressed','true')
+  for(const [n,name] of ['Sub pulse','Dry clap','Silver hat','Tight hat','Wood block','Round bass'].entries()) {
+    await page.evaluate(note=>{window.device.receive([144,note,100]);window.device.receive([128,note,0])},39+n)
+    await expect(page.locator('.last-pad')).toContainText(name+' · Local trigger')
+  }
+  await press(page,'Play')
+  await expect.poll(()=>page.evaluate(()=>Number(document.body.dataset.hits))).toBeGreaterThanOrEqual(10)
+  await press(page,'Stop')
+  expect(await page.evaluate(()=>window.device.sent)).toHaveLength(0)
+  const project=await download(page,'Export project')
+  await press(page,'Render')
+  const file=await download(page,'Render stereo WAV')
+  const chunks:Buffer[]=[]
+  for await(const chunk of await file.createReadStream()) chunks.push(chunk)
+  const mix=readWave(Uint8Array.from(Buffer.concat(chunks)).buffer)
+  expect(mix.channels.length).toBe(2)
+  expect(mix.channels[0].length).toBe(Math.round(48000*960/126))
+  expect(mix.channels[0].some(x=>Math.abs(x)>.1)).toBeTruthy()
+  if(process.env.KO_BASS_MIX) {
+    await project.saveAs('private/night-shift-bass.kostudio')
+    await file.saveAs('private/night-shift-bass.wav')
+  }
+  await press(page,'Undo')
+  await expect(page.getByLabel('Pattern name')).toHaveValue('Classic house')
+  await expect(page.locator('.source-badge svg')).toHaveCount(0)
 })

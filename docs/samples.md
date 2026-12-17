@@ -85,3 +85,23 @@ Ordinary left and right programme audio cannot establish monitoring delay.
    placement, setup and estimated uncertainty. Report the median and range.
    Microphone distance and the reference path affect the result. Keep browser
    latency estimates separate. The editor applies no timing compensation.
+
+## Create a kick or bass sound
+
+Open **Samples → Kick & bass synth**. Start with Bass at A1 (55 Hz),
+400 ms and 60% harmonics. Choose **Create sound** to put a new source
+in the editor. Audition at low volume. Compare 0% and 80% harmonics
+by creating a new sound each time. The higher partials make the note
+easier to hear through small speakers. For a kick, try 450 ms and
+increase Pitch drop to emphasise the start.
+
+Root is musical pitch. The destination selector uses physical addresses.
+For example a bass tuned to the note A1 can go on pad A6. Create sound
+renders mono PCM at 48 kHz and 16 bits. Save a copy or assign the result
+to keep it. The WAV and subsequent edits travel with the project. The
+generator settings remain local controls for creating the next sound.
+They cannot be recovered from a saved WAV.
+
+Assign the sound, return to Studio and select the source below the track
+name to try [filtering and drive](studio.md#shape-the-mix). The sample
+editor still auditions the edit before the track mixer.

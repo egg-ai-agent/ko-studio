@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { bounce } from '../audio/bounce.ts'
-import { route, type Instrument, type Source } from '../sequencer/instrument.ts'
+import { dryTone, route, type Tone, type Instrument, type Source } from '../sequencer/instrument.ts'
 import type { Track } from '../sequencer/pattern.ts'
 import type { Studio } from '../sequencer/studio.ts'
 import { byNote } from '../midi/profile.ts'
@@ -54,6 +54,43 @@ export function SourceBadge({studio,t}:{studio:Studio,t:Track}) {
   </>
 }
 
+function ToneControls({tone=dryTone,update}:{tone?:Tone,update:(tone:Tone,merge?:boolean)=>void}) {
+  const drag=useRef(false)
+  const active=tone.filter!=='off'||tone.drive>0
+  return <details className="tone">
+    <summary>Filter &amp; drive <b>{tone.bypass?'Bypassed':active?
+      [tone.filter==='off'?'':(tone.filter==='lowpass'?'LP ':'HP ')+tone.cutoff+' Hz',tone.drive?tone.drive+' dB drive':''].filter(Boolean).join(' · '):'Off'}</b></summary>
+    <div className="strip-dials">
+      <select aria-label="Track filter" value={tone.filter} onChange={e=>update({...tone,filter:e.target.value as Tone['filter']})}>
+        <option value="off">Filter off</option>
+        <option value="lowpass">Low-pass</option>
+        <option value="highpass">High-pass</option>
+      </select>
+      {(['cutoff','resonance','drive'] as const).map(key=>{
+        const label={cutoff:'Cutoff',resonance:'Resonance',drive:'Drive'}[key]
+        const cutoff=key==='cutoff'
+        const text=tone[key]+(cutoff?' Hz':' dB')
+        return <label key={key}>{label}<b>{text}</b>
+          <input type="range" aria-label={'Track '+label} aria-valuetext={text} min={0}
+            disabled={key!=='drive'&&tone.filter==='off'}
+            max={cutoff?1000:key==='drive'?24:12}
+            value={cutoff?Math.round(Math.log10(tone.cutoff/20)*1000/3):tone[key]}
+            onPointerDown={()=>{drag.current=false}} onPointerUp={()=>{drag.current=false}}
+            onKeyDown={()=>{drag.current=false}}
+            onChange={e=>{
+              const value=Number(e.target.value)
+              update({...tone,[key]:cutoff?Math.round(20*10**(value*3/1000)):value},drag.current)
+              drag.current=true
+            }}/>
+        </label>
+      })}
+      <button className="control" aria-pressed={tone.bypass} disabled={!active&&!tone.bypass}
+        onClick={()=>update({...tone,bypass:!tone.bypass})}>Bypass</button>
+    </div>
+    <p>Low-pass softens highs. High-pass cuts lows. Drive adds harmonics and can raise the level. Changes start on the next scheduled hit.</p>
+  </details>
+}
+
 interface Props {studio:Studio,track:Track,openSound:(t:Track)=>void}
 export function Mixer({studio,track:t,openSound}:Props) {
   const i=t.instrument
@@ -82,7 +119,7 @@ export function Mixer({studio,track:t,openSound}:Props) {
       <Meter studio={studio}/>
     </div>
     {message && <p role="alert">{message}</p>}
-    {local ? <div className="strip-dials">
+    {local ? <><div className="strip-dials">
       {controls.map(([key,label,min,max,unit])=><label key={key} title={key==='tune'?'Playback rate in semitones, duration changes':key==='choke'?'0 is off. Matching groups cut each other off.':label}>
         {label}<b>{key==='choke'&&!i[key]?'Off':i[key]+unit}</b>
         <input type="range" aria-label={'Track '+label} min={min} max={max} value={i[key]}
@@ -92,7 +129,8 @@ export function Mixer({studio,track:t,openSound}:Props) {
       </label>)}
       <button className="control" aria-pressed={i.gated} title="One shot plays to the end. Gate follows note duration."
         onClick={()=>change({gated:!i.gated})}>{i.gated?'Gated':'One shot'}</button>
-    </div> : <p>Hardware destination · channel {studio.workspace.doc.prefs.channel}, note {t.note}. Level, pan and tuning are set on the device.</p>}
+    </div>
+    <ToneControls tone={i.tone} update={(tone,merge)=>change({tone},merge)}/></> : <p>Hardware destination · channel {studio.workspace.doc.prefs.channel}, note {t.note}. Level, pan and tuning are set on the device.</p>}
   </section>
 }
 

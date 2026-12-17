@@ -96,8 +96,8 @@ function LastPad({studio}:{studio:Studio}) {
   const status={disabled:'Pad input off',unassigned:'No track assigned',external:'No local trigger',
     triggered:'Local trigger',missing:'Sound unavailable'}
   return <div className="last-pad" aria-live="polite" aria-atomic="true">
-    {last && pad ? <><b>Last in · {pad.group}{pad.key}</b> · CH {num(last.channel)} · velocity {last.velocity}
-      {t && <> · {t.name} / {sound}</>} · {status[last.local]}</> : 'MIDI in · tap a pad to check its assignment'}
+    {last ? <><b>Last in · {pad?pad.group+pad.key:'MIDI '+last.note}</b> · CH {num(last.channel)} · velocity {last.velocity}
+      {t && <> · {t.name} / {sound}</>} · {pad?status[last.local]:'Outside the standard pad map'}</> : 'MIDI in · tap a pad to check its assignment'}
   </div>
 }
 

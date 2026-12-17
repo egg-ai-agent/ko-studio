@@ -64,7 +64,7 @@ export function Connection({ state, session, openGuide, page, switchView }: Conn
               </option>)}
           </select></label>
       })}
-      {!output.name && <span>Preview only · no MIDI sent</span>}
+      {!output.name && <span>MIDI output off · local sounds available</span>}
     </section>}
     {error && <div role="alert">{error}</div>}
   </>
@@ -81,11 +81,10 @@ export function Guide({ close }: { close: () => void }) {
       Drag to paint steps. Shift-click a hit to edit velocity, chance and duration.
       Try Academy for a guided beat, or Library to save a named copy.</p>
     <h3>Edit a sound</h3>
-    <p>Samples stops the sequencer and disarms recording. Drop a WAV or choose a listening
-      example. Drag across the waveform, adjust the fades and audition through your system
+    <p>Samples stops the sequencer and disarms recording. Import a WAV, create a kick or bass sound, or choose a listening example. Drag across the waveform, adjust the fades and audition through your system
       output. Choose a pad and press Assign to use the edit in Studio. Save copy also adds it to the sample shelf. Export WAV renders a new file.</p>
     <h3>Try a pad</h3>
-    <p>Press a pad to see its note in the display. Unassigned pads without MIDI output are marked
+    <p>Check Last in after a physical tap. Pad input enables local Sample and Preview tracks. Stop USB monitoring and lower the sampler speaker to avoid doubling. Unassigned pads without MIDI output are marked
       <b> SIM</b> and stay in this browser. The graphic responds to notes. USB monitoring is separate. Choose Find audio, check EP-133 → Mac mini Speakers and click Monitor. On the tested unit, turning the sampler volume to zero leaves USB audio audible.</p>
     <h3>Connect your K.O. II</h3>
     <p>Stop recording and sampling, exit Keys mode and lower the volume. Connect by USB-C,

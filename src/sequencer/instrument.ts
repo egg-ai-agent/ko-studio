@@ -2,7 +2,17 @@ import { validId, validRevision, type Revision } from '../samples/assets.ts'
 
 export const sources = ['auto','midi','sample','preview'] as const
 export type Source = typeof sources[number]
+export interface Tone {
+  filter:'off'|'lowpass'|'highpass'
+  cutoff:number
+  resonance:number
+  drive:number
+  bypass:boolean
+}
+export const dryTone:Readonly<Tone>={filter:'off',cutoff:2400,resonance:0,drive:0,bypass:false}
+
 export interface Instrument {
+  tone?:Tone
   id:string
   source:Source
   clip:Revision|null
@@ -23,7 +33,13 @@ export function instrument():Instrument {
 
 export function validateInstrument(i:Instrument) {
   const range=(n:number,lo:number,hi:number)=>Number.isInteger(n)&&n>=lo&&n<=hi
-  if (!i || !validId(i.id) || Object.keys(i).sort().join(' ')!=='attack choke clip gated id level linked pan release source tune' ||
+  const tone=i?.tone
+  if(tone!==undefined && (!tone || Object.keys(tone).sort().join(' ')!=='bypass cutoff drive filter resonance' ||
+    !['off','lowpass','highpass'].includes(tone.filter) || typeof tone.bypass!=='boolean' ||
+    !range(tone.cutoff,20,20000)||!range(tone.resonance,0,12)||!range(tone.drive,0,24)))
+    throw Error('Invalid filter or drive settings.')
+  const keys='attack choke clip gated id level linked pan release source'+(tone?' tone':'')+' tune'
+  if (!i || !validId(i.id) || Object.keys(i).sort().join(' ')!==keys ||
       !sources.includes(i.source) || i.clip!==null && !validRevision(i.clip) ||
       (i.source==='sample'||i.linked) && !i.clip || typeof i.linked!=='boolean' || typeof i.gated!=='boolean' ||
       !range(i.level,-60,6)||!range(i.pan,-100,100)||!range(i.tune,-24,24)||

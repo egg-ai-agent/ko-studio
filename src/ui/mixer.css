@@ -70,3 +70,8 @@ nav.workspace button {padding-inline:11px}
 .last-pad b {color:#ffab71}
 .step-row[data-hit] .track-label {background:#ffd3ad;box-shadow:inset -4px 0 #ec591e}
 .banks .pad[data-hit] {background:#ff803e;color:#211f1c;box-shadow:inset 0 0 0 2px #a33b0e}
+.tone {border-top:1px solid #cbcbc1;margin-top:10px;padding-top:9px}
+.tone summary {display:list-item;cursor:pointer;font:600 12px var(--mono)}
+.tone summary b {margin-left:8px;color:#a73a14;font-size:11px}
+.tone select {padding:6px 8px;background:#faf9f3;border:1px solid #c7c7be;border-radius:5px;font-size:13px}
+.tone label:has(:disabled) {opacity:.55}

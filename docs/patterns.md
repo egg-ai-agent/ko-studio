@@ -82,3 +82,12 @@ pending write, a single emergency copy under `ko-studio.pending.v1` in
 localStorage can be replayed on the next load. This covers the immediate
 refresh race observed in browser testing. It cannot guarantee recovery from
 an OS crash, deliberate data deletion or an exhausted quota.
+
+## Optional sound design settings
+
+Project v2 instruments and kit v1 slots now accept a strictly validated
+optional tone object. A missing block means an unchanged dry signal.
+Filter can be off, lowpass or highpass. Cutoff is 20–20,000 Hz, resonance
+0–12 dB, drive 0–24 dB and bypass a boolean. Numeric fields are integers.
+Bypass preserves parameters. Older builds with strict keys cannot open
+files containing the new block. Reopen those files with this build or newer.

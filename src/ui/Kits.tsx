@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { nightShift } from '../sequencer/night-shift.ts'
 import { applyKit, kits, makeKit, type Kit } from '../sequencer/kits.ts'
 import { pack, restoreBundle, type Content } from '../sequencer/bundle.ts'
 import type { Studio } from '../sequencer/studio.ts'
@@ -33,6 +34,16 @@ export function Kits({studio}:{studio:Studio}) {
     download(await pack(doc),name)
     return 'Packed '+name+' with referenced originals.'
   }
+  async function demo() {
+    const current=work.doc
+    studio.leaveStudio()
+    const next=await nightShift()
+    if(work.doc!==current || !work.snapshot().ready) throw Error('Workspace changed. Try opening Night shift again.')
+    studio.leaveStudio()
+    work.replace(next)
+    studio.local.bank.sync(work.doc.pattern.tracks,true)
+    return 'Night shift loaded. Press Play to listen or Undo to restore the previous project.'
+  }
   async function restore(file:File) {
     const content=await restoreBundle(file)
     if(content.kind==='kit') {
@@ -61,6 +72,10 @@ export function Kits({studio}:{studio:Studio}) {
           e.target.value=''
           if(file) void run(()=>restore(file))
         }}/></label>
+    </div>
+    <div className="drawer-heading">
+      <button className="control" disabled={busy||!work.snapshot().ready} onClick={()=>run(demo)}>Open Night shift</button>
+      <span>Bass mix · 126 BPM · four bars · six local pads · Undo restores your project</span>
     </div>
     <p>Project bundles carry the pattern, instruments and original WAVs. JSON stores references only.
       Kits apply by pad, preserving notes and unmatched rows. No device changes.</p>

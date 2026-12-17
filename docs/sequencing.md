@@ -104,3 +104,14 @@ groups and try shorter sounds. Members of one mute group cut each other off
 and sustained tails consume voices. Similar sounds can mask one another.
 These are hypotheses to test. The browser cannot tell which sound was
 audible. Save the JSON, tempo, assignments and counters for reproduction.
+
+## Local performance and mixing
+
+[Open Night shift](studio.md#shape-the-mix) in Library for a four-bar,
+six-pad example. Select a row's source to reveal the mixer. Changes to
+level, pan, envelope, choke, tuning, filter and drive affect the next
+unscheduled voice. A physical note does not move mixer selection. Look at
+**Last in** under Pad input for the most recent incoming attack. A brief
+highlight links the address to the row and pad. Unassigned notes and
+notes outside the standard map have explicit messages. The readout uses
+the standard mapping and cannot identify the sampler's own pad sound.
