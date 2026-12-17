@@ -156,9 +156,19 @@ verification. No such pathway exists in this build.
 Device mounts an ephemeral backup inspector. The archive reader handles
 container bounds and checksums. ReadSession validates queries, correlates
 responses and enforces a single in-flight request. The native decoder and
-comparison functions operate on memory only. This path has no MIDI,
-IndexedDB, command encoder or project mutation capability. The UI requests
-a transport stop before heavy reads. See [device research](device-research.md).
+comparison functions operate on memory only. No MIDI or write-command
+encoder exists in the file reader. The UI requests a transport stop
+before heavy reads. See [device research](device-research.md).
+
+The local-copy module plans a group or project from declared sizes and
+pad IDs, then reads each unique WAV slot serially, checks supported PCM
+and builds a project in memory. Explicit interface actions commit a shelf
+copy, save a kit together with its assets in one IndexedDB transaction,
+or store the asset set and switch projects with Undo. A workspace change
+or navigation during an asynchronous open prevents the switch. Unreferenced
+hashes can remain if an open is interrupted after the asset transaction.
+The local audition player has a single quiet voice. It stops with Studio
+or when Device unmounts. No selection sends a pad note.
 
 Incoming MIDI attacks are published separately from held-pad snapshots.
 The readout stays visible after release. Visual feedback never schedules

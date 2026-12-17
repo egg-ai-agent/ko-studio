@@ -1,5 +1,36 @@
 # Verification record
 
+## Factory archive and local copies · 17 December 2026
+
+**91 checks passed with the optional factory pack** including 55 Node
+tests and 36 Chrome tests. Two of the browser tests require the public
+file. The other 89 tests need no external assets. TypeScript and the
+production build passed. See the [reproduction steps](backup-workflow.md).
+
+The selected [EP-133 factory pack](https://teenage.engineering/apps/ep-sample-tool/assets/ep-133-factory-content-DRyE_DHC.pak)
+is 27,375,018 bytes. Its SHA-256 digest is
+`036afe2495ab1a5410bbde50e2f66fdc4c963069210d513a72acd254d9ab0eaa`.
+An independent ZIP integrity check passed. A second TAR reader confirmed
+the entry counts. Metadata identifies factory version 1.1.0, generated
+24 November 2023. This establishes no installed firmware version.
+
+| Archive observation | Result |
+| --- | --- |
+| Sample inventory | 309 WAVs at 46,875 Hz. 247 mono and 62 stereo. Every WAV decoded. |
+| P01 | 48 pad records. 36 assignments resolved. The remaining 12 records have slot zero. |
+| P02 through P05 | Each has 36 pad records with 36 resolved assignments. |
+| P06 through P09 | Valid directory-only TARs, previously rejected as corrupt. This observation says nothing about free hardware slots. |
+| Pattern data | No recorded notes, scene members or tempo settings in these projects. |
+| Browser workflow | Auditioned a WAV through an isolated bus, saved a 36-pad local kit, opened a 12-pad grid, reloaded a beat and reapplied the kit without losing notes. |
+| House exercise | An original 126 BPM Studio rhythm used Group A with 22 hits across six rows. Chrome scheduled at least 22 local attacks. The stereo 48 kHz render had 91,429 frames and a non-silent channel. Undo restored Classic house. |
+| UI | Archive layouts checked at 320, 390, 700, 860, 1024 and 1420 CSS pixels. |
+
+Generated archives separately exercised gated note conversion with accepted
+rounding, missing WAVs, unsupported timing and pitch, duplicate hits,
+automation rejection, undo and reload. No user backup was inspected.
+Tests used disposable browser profiles and no physical MIDI. No device
+writes, hardware listening or firmware verification occurred.
+
 ## First Phase 3C sound design milestone · 17 December 2026
 
 **82 checks passed** including all existing tests, 50 Node tests in total

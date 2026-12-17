@@ -6,6 +6,7 @@ import type { Group } from './midi/profile.ts'
 import { Connection, Guide } from './ui/Connection.tsx'
 import { Dial, PadGrid } from './ui/Controls.tsx'
 import { Display } from './ui/Display.tsx'
+import { BackupPanel } from './ui/Backup.tsx'
 import { Monitor } from './ui/Monitor.tsx'
 import { Icon } from './ui/Icon.tsx'
 import './style.css'
@@ -63,6 +64,11 @@ function App() {
     setPanel('')
   },[])
   const [group, setGroup] = useState<Group>('A')
+  const showStudio=useCallback((bank:Group)=>{
+    setGroup(bank)
+    setPanel('')
+    window.scrollTo(0,0)
+  },[])
   const work = studio.workspace
   const {channel, velocity, numbers} = useSyncExternalStore(work.subscribe, work.snapshot).doc.prefs
   const setChannel = (n:number) => work.edit(d=>{d.prefs.channel=n})
@@ -83,6 +89,7 @@ function App() {
     }}/>
     <AudioStrip/>
     {samples !== undefined && <Samples active={samples} work={work} target={target} back={()=>showSamples(false)}/>}
+    {!samples && panel==='Device' && <BackupPanel studio={studio} showStudio={showStudio}/>}
     {!samples && panel==='Device' && <Monitor history={state.history} session={session}/>}
     <Activity mode={samples ? 'hidden' : 'visible'}>
     <Board panel={panel} openSound={openSound} studio={studio} routes={state.input.name+'|'+state.output.name}/>

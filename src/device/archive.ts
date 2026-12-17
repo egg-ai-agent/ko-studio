@@ -82,9 +82,11 @@ export interface Member {offset:number,bytes:Uint8Array}
 export function members(tar:Uint8Array) {
   const files=new Map<string,Member>()
   if(tar.length>4*MiB||!tar.length||tar.length%512) throw Error('Invalid project block size.')
+  let directories=0, terminated=false
   for(let at=0;at<tar.length;) {
     const block=tar.subarray(at,at+512)
     if(block.every(v=>v===0)) {
+      terminated=tar.length-at>=1024
       if(tar.subarray(at).some(v=>v!==0)) throw Error('Unexpected trailing project data.')
       break
     }
@@ -99,15 +101,17 @@ export function members(tar:Uint8Array) {
     const size=octal(124,12), kind=block[156]
     const raw=text(0,100)
     at+=512
-    if(![0,48,53].includes(kind) || at+size>tar.length || files.size>=750 ||
+    if(![0,48,53].includes(kind) || at+size>tar.length || files.size+directories>=750 ||
         (kind===53 && size)) throw Error('Unsupported project member.')
-    if(kind!==53) {
-      const name=path(raw)
+    const name=path(raw)
+    if(kind===53) directories++
+    else {
       if(files.has(name)) throw Error('Duplicate project member.')
       files.set(name,{offset:at,bytes:tar.subarray(at,at+size)})
     }
     at+=Math.ceil(size/512)*512
   }
-  if(!files.size) throw Error('No project members.')
+  // Factory P06–P09 have valid, checksummed directory headers but no files.
+  if(!files.size && (!directories || !terminated)) throw Error('No project members.')
   return files
 }

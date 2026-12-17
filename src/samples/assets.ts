@@ -52,7 +52,7 @@ export async function decodeRevision(ref:Revision,file:ArrayBuffer) {
 // Originals are immutable and content-addressed. Named clips and projects
 // can be removed without breaking other references to the same bytes.
 export function database<T>(table:'assets'|'kits',mode:IDBTransactionMode,
-  action:(store:IDBObjectStore)=>IDBRequest<T>):Promise<T> {
+  action:(store:IDBObjectStore)=>IDBRequest<T>,assets?:Map<string,ArrayBuffer>):Promise<T> {
   return new Promise((resolve,reject)=>{
     const open = indexedDB.open('ko-studio-instruments',1)
     open.onupgradeneeded=()=>{
@@ -63,8 +63,10 @@ export function database<T>(table:'assets'|'kits',mode:IDBTransactionMode,
     open.onblocked=()=>reject(Error('Close other tabs to access local instruments.'))
     open.onsuccess=()=>{
       const db=open.result
-      const tx=db.transaction(table,mode)
+      // A named kit and its freshly imported originals commit or abort together.
+      const tx=db.transaction(assets?[table,'assets']:table,mode)
       try {
+        if(assets) for(const [id,file] of assets) tx.objectStore('assets').put(file,id)
         const request=action(tx.objectStore(table))
         tx.oncomplete=()=>resolve(request.result)
         tx.onabort=()=>reject(tx.error ?? Error('Local storage unavailable.'))

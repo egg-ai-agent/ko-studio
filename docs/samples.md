@@ -105,3 +105,10 @@ They cannot be recovered from a saved WAV.
 Assign the sound, return to Studio and select the source below the track
 name to try [filtering and drive](studio.md#shape-the-mix). The sample
 editor still auditions the edit before the track mixer.
+
+## Start with a sound from an EP archive
+
+Use Device to [browse the archive](backup-workflow.md), then choose
+**Save to Samples**. Open Samples and select the saved name to trim it
+or assign a new revision. This copies the original WAV, including
+metadata. Pad-specific hardware processing stays outside the editor.

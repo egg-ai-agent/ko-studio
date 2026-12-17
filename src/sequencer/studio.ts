@@ -21,6 +21,11 @@ export interface PadAttack {
 }
 
 export class Studio {
+  private auditionStops=new Set<()=>void>()
+  onAuditionStop=(fn:()=>void)=>{
+    this.auditionStops.add(fn)
+    return ()=>{this.auditionStops.delete(fn)}
+  }
   private attacks=new Set<(hit:PadAttack)=>void>()
   onPadAttack=(fn:(hit:PadAttack)=>void)=>{
     this.attacks.add(fn)
@@ -94,6 +99,7 @@ export class Studio {
           this.preview.hit(step % stepsPerBar ? 'Click' : 'Accent',100,at,45)
       },
       stopped: message => {
+        this.auditionStops.forEach(stop=>stop())
         ++this.serial
         for (const timer of this.timers) clearTimeout(timer)
         this.timers.clear()
@@ -221,6 +227,7 @@ export class Studio {
   }
 
   play = async () => {
+    this.auditionStops.forEach(stop=>stop())
     if (this.transport.running) this.stop()
     if (!this.workspace.snapshot().ready) return
     if (this.state.sync === 'master' && !this.midi.hasOutput)

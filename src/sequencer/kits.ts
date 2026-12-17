@@ -65,12 +65,12 @@ export const kits={
   async read(name:string) {
     return validateKit(await database('kits','readonly',s=>s.get(name)))
   },
-  async save(kit:Kit,previous?:string) {
+  async save(kit:Kit,previous?:string,assets?:Map<string,ArrayBuffer>) {
     validateKit(kit)
     await database('kits','readwrite',s=>{
       if (previous && previous!==kit.name) s.delete(previous)
       return s.add(kit,kit.name)
-    })
+    },assets)
   },
   remove:(name:string)=>database('kits','readwrite',s=>s.delete(name)),
 }

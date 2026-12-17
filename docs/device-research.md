@@ -2,9 +2,11 @@
 
 **Feasibility.** A browser can inspect a selected file locally without
 opening a MIDI port. The prototype can compare a group pattern with the
-working Studio loop. It has passed generated fixture tests only. We have
-neither a current official device capture nor a measured firmware version.
-Persistent exchange remains blocked.
+working Studio loop. The [public factory archive](https://teenage.engineering/apps/ep-sample-tool/assets/ep-133-factory-content-DRyE_DHC.pak)
+passed inventory, WAV, pad map, audition and local kit checks. It contains
+no recorded patterns. Native pattern conversion has synthetic evidence
+only. Installed firmware and current sampler contents remain unknown.
+Persistent hardware exchange remains blocked.
 
 ## Try the inspector
 
@@ -22,8 +24,9 @@ Persistent exchange remains blocked.
    tick. A changed velocity appears as a removal and an addition.
    The reverse check identifies conflicts with the software grid.
 4. **Close backup** releases the in-memory reference. Switching away from
-   Device also closes the inspector. No archive, extracted audio or
-   assignments enter the project, browser library or repository.
+   Device also closes the inspector. Inspection alone stores nothing.
+   Explicitly saving or opening a copy stores the selected audio locally.
+   See the [factory workflow](backup-workflow.md).
 
 ## Compatibility and evidence
 
@@ -32,10 +35,11 @@ Persistent exchange remains blocked.
 | MIDI notes and USB monitor | Physical observations | A7 in and out, independent sampler and Mac volume and reconnect. Latest pad test produced Mac audio and meter activity. See [verification](verification.md). |
 | MIDI identity and installed OS | Unconfirmed | Owner reports current firmware. The [download index](https://teenage.engineering/downloads) and [change log](https://teenage.engineering/downloads/ep-133) describe releases. Record the exact version shown by the device or official tool. A fresh, dated backup can corroborate that reading. |
 | Free space, occupied slots, voice availability | Unknown | Published storage figures vary. No capacity probe or derivation from archive size. See [audio and sample limits](research.md#audio-and-sample-limits). |
-| PAK and PPAK inventory, selected sample and project reads | Experimental, offline | Synthetic stored and deflated ZIP members, metadata v1, project slots 1–9, named WAV slots 001–999. No model authentication. Check the capture source. |
-| Assignments, events, scenes, song list and tempo | Experimental, offline | Strict subset of community layouts. Unknown members stay opaque. Empty or unrecognised layouts may fail. No event playback or import. |
+| PAK inventory, sample and project reads | Public factory archive verified offline | Nine project members, 309 decodable WAVs. PPAK and other releases require independent checks. Model metadata is unauthenticated. |
+| Local sample and kit copies | Factory kit and synthetic shelf checks | Raw sources only. Registered sound edits on hardware are outside the copy. |
+| Assignments, events, scenes, song list and tempo | Experimental, offline | Factory pad assignments checked offline. Recognises valid directory-only members. Import of compatible single-group notes tested on synthetic fixtures. Unknown members stay opaque. |
 | Native comparison and round trip | Experimental, offline | One group at a time. A fixture-only trial changes known velocity bytes on a copy and restores the entire original project TAR byte for byte. No regenerated ZIP or hardware restore test. |
-| Proprietary live reads, hardware sample preview and import | Unsupported | Ordinary Web MIDI requests remain SysEx-disabled. No live adapter is registered. |
+| Proprietary live reads and direct hardware sample retrieval | Unsupported | Ordinary Web MIDI requests remain SysEx-disabled. No live adapter is registered. |
 | Native project, kit and sample writes | Unauthorised and unavailable | No command builder, transfer, automatic hardware recording or restore. |
 
 ## Source review
@@ -94,8 +98,9 @@ require a fresh session. Never issue a reset or write as a read retry.
 - The projection uses captured root pitch where known. It flags missing
   assignments, mix differences, probabilistic or muted steps, mismatched
   loop length, tempo and meter. It cannot equate a Studio asset to a slot.
-  Reverse import would have to preserve or resolve off-grid hits, overlaps,
-  per-note pitch, automation, unsupported gate lengths and arrangements.
+  Local pattern copies reject off-grid hits, collisions, per-note pitch
+  changes and automation. Gate changes need review. Scene arrangements
+  remain outside Studio.
   Validate a future compiler against real paired captures and small known
   edits before offering a native file. Preserve unknown bytes on no-op.
 - The [performance guide](https://teenage.engineering/guides/ep-133/play-and-record)

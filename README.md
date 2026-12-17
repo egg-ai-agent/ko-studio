@@ -50,6 +50,14 @@ choose **EP-133 → Mac mini Speakers**. Click **Monitor**. On the tested
 unit the sampler volume knob can be turned to zero while the Mac remains
 audible. See [audio routing](docs/audio.md) and [the sequencing guide](docs/sequencing.md).
 
+## Use an EP-133 backup locally
+
+Choose **Device → Inspect .pak / .ppak** to browse a local archive, audition
+the pad map and save WAVs or a kit. For the tested factory archive, select
+**P01 → Open house loop**. This creates an editable Studio beat using the
+factory Group A pad addresses. Save the current project first.
+See the [archive walkthrough and limits](docs/backup-workflow.md).
+
 ## Controls
 
 | Control | Behaviour |
@@ -86,6 +94,7 @@ an unplugged cable.
 | `npm run test:e2e` | Build and run Playwright against a dedicated preview on port 4175 using simulated Web MIDI |
 | `npm run check` | Unit tests, type check, production build and Chrome tests |
 | `npm run benchmark` | Optional virtual CoreMIDI [timing benchmark](docs/timing.md) on macOS with Chrome and Apple developer tools |
+| `npm run verify:backup -- path/to/archive.pak` | Offline archive checks and aggregate counts, no MIDI or file extraction |
 | `npm run verify:ports` | Separate, optional **physical** check with a trusted dev server running on port 5173. See the [procedure](docs/hardware-check.md). |
 
 The browser suite uses installed Chrome by default. For a machine without
@@ -103,6 +112,7 @@ Chrome, install Chromium with `npx playwright install chromium` and run
 - [Architecture](docs/architecture.md) and [decision records](docs/decisions.md)
 - [Phase 2 acceptance checklist](docs/phase2-acceptance.md)
 - [Hardware, browser and protocol research](docs/research.md)
+- [Factory pad map, sample import and local house loop](docs/backup-workflow.md)
 - [Offline backup inspector, compatibility and native exchange research](docs/device-research.md)
 - [Physical verification procedure](docs/hardware-check.md)
 - [Evidence and remaining tests](docs/verification.md)

@@ -19,6 +19,7 @@ export class ReadSession {
   private active?:AbortController
   private closed=false
   constructor(reader:Reader) {this.read=reader}
+  get isClosed(){return this.closed}
   close(){this.closed=true;this.active?.abort(Error('Session closed.'))}
   async request(q:Query,timeout=5000) {
     const limit=bounds(q)
@@ -73,6 +74,8 @@ export async function inspectBackup(file:Blob) {
   if(meta?.pak_version!==1 || !['user','factory','project'].includes(meta.pak_type) ||
     typeof meta.device_version!=='string'||!/^\d+\.\d+(\.\d+)?$/.test(meta.device_version))
     throw Error('Unknown backup format or missing firmware metadata.')
-  return {session,projects,samples,version:String(meta.device_version),kind:String(meta.pak_type),
+  const model=typeof meta.device_name==='string'?meta.device_name.slice(0,40):'unknown'
+  if(/EP[ -]?\d+/i.test(model) && !/\bEP[ -]?133\b/i.test(model)) throw Error('This backup identifies a different EP model.')
+  return {session,projects,samples,model,version:String(meta.device_version),kind:String(meta.pak_type),
     sku:typeof meta.device_sku==='string'?meta.device_sku.slice(0,32):'unknown'}
 }

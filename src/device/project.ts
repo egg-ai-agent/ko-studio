@@ -11,7 +11,7 @@ export interface NativeNote {
   flag:number
   offset:number
 }
-interface NativePattern {
+export interface NativePattern {
   group:Group
   number:number
   bars:number
@@ -70,7 +70,7 @@ export function inspectProject(tar:Uint8Array) {
       else unknown.push('song order')
     } else unknown.push(name)
   }
-  return {bpm,assignments,patterns,scenes,song,unknown}
+  return {bpm,assignments,patterns,scenes,song,unknown,directoriesOnly:entries.size===0}
 }
 
 // A dry-run projection only. A sample ID is never inferred from a Studio label.
@@ -123,7 +123,7 @@ export function comparePattern(current:Pattern,backup:ReturnType<typeof inspectP
 }
 
 // Reverse conversion preflight. Never quantise, flatten or relabel the user's music silently.
-export function gridIssues(backup:ReturnType<typeof inspectProject>,native:NativePattern) {
+export function gridIssues(backup:ReturnType<typeof inspectProject>,native:NativePattern,allowGateRounding=false) {
   const issues=new Set<string>()
   const cells=new Set<string>()
   if(![1,2,4].includes(native.bars)) issues.add('Unsupported loop length')
@@ -137,8 +137,10 @@ export function gridIssues(backup:ReturnType<typeof inspectProject>,native:Nativ
     if(pad?.root!==n.pitch) issues.add('Per-hit pitch')
     if(n.tick%24 || n.tick>=native.bars*384) issues.add('Off-grid or out-of-loop timing')
     if(n.velocity<1 || n.velocity>127) issues.add('Unsupported velocity')
-    const gate=n.duration/24*100
-    if(gate<5||gate>95||!Number.isInteger(gate)) issues.add('Gate length needs rounding or clipping')
+    if(n.duration===0) issues.add('Invalid zero-length note')
+    if(n.pitch>127) issues.add('Unsupported pitch')
+    const gate=n.duration*100/24
+    if(!allowGateRounding && (gate<5||gate>95||!Number.isInteger(gate))) issues.add('Gate length needs rounding or clipping')
     const cell=n.note+'/'+Math.round(n.tick/24)
     if(cells.has(cell)) issues.add('Multiple hits in one step')
     cells.add(cell)

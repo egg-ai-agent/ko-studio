@@ -6,7 +6,6 @@ import type { PadAttack, Studio } from '../sequencer/studio.ts'
 import type { Sync } from '../sequencer/timing.ts'
 import { Academy, LabelEdit, LibraryPanel } from './Library.tsx'
 import { Mixer, RenderPanel, SourceBadge } from './Mixer.tsx'
-import { BackupPanel } from './Backup.tsx'
 import { Icon } from './Icon.tsx'
 import './sequencer.css'
 
@@ -184,6 +183,10 @@ export function Sequencer({studio,panel,openSound}:{studio:Studio,routes:string,
   const bar=Math.min(page,p.bars-1)
   const [follow,setFollow]=useState(true)
   const [selected,select]=useState([0,0])
+  useEffect(()=>{
+    setBar(0)
+    select([0,0])
+  },[ws.doc.id])
   const [row,index]=selected
   const selectedHit=p.tracks[row]?.steps[index]
   const grid=useRef<HTMLDivElement>(null)
@@ -275,7 +278,6 @@ export function Sequencer({studio,panel,openSound}:{studio:Studio,routes:string,
     </div>
     {rendering && <RenderPanel studio={studio}/>}
     {ws.error && <p role="alert">{ws.error}</p>}
-    {panel==='Device'&&<BackupPanel studio={studio}/>}
     {panel==='Library'&&<LibraryPanel studio={studio}/>}
     {panel==='Academy'&&<Academy studio={studio} goToFirst={first}/>}
     {p.tracks[row] && <Mixer key={p.tracks[row].id} studio={studio} track={p.tracks[row]} openSound={openSound}/>}

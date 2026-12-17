@@ -155,3 +155,12 @@ documents sound 000 as a way to use a pad for MIDI without consuming a
 voice. The [system guide](https://teenage.engineering/guides/ep-133/system)
 describes channel restrictions and MIDI thru. Actual EMPTY pad output still
 requires a firmware-specific check. Studio does not configure these settings.
+
+## Public factory pack · 17 December 2026
+
+The [EP Sample Tool's factory file](https://teenage.engineering/apps/ep-sample-tool/assets/ep-133-factory-content-DRyE_DHC.pak)
+provided first-party, offline data for the [verification run](verification.md).
+It confirms the inspected container and several pad layouts for a single
+pack. It cannot establish live FILE semantics, today's installed OS, exact
+pad behaviour on a specific sampler or the native pattern format. Studio
+uses only the archive selected by the user. No factory files ship in Git.

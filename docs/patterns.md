@@ -37,7 +37,7 @@ The working pattern autosaves in this browser under the current **origin**
 (scheme, hostname and port). Use one tab for editing. For example,
 127.0.0.1:4174 and 127.0.0.1:5173 have separate storage. Export JSON before
 changing origins, switching profiles, clearing site data or leaving private
-browsing. No operation reads or writes EP-133 projects.
+browsing. Only a user-selected offline EP archive can supply native data. There is no direct device project access.
 
 Edit the working title, then choose Library → Save pattern. Saving over an
 existing name asks for confirmation. A named snapshot stays unchanged while
@@ -49,7 +49,7 @@ named snapshots. Loading or importing is undoable. Use Export project for a full
 
 ## Legacy schema
 
-The app exports one JSON object with exactly three keys. The validator in
+The original exporter used one JSON object with exactly three keys. The validator in
 [src/sequencer/library.ts](../src/sequencer/library.ts) is authoritative.
 
 | Field | Contract |
@@ -91,3 +91,14 @@ Filter can be off, lowpass or highpass. Cutoff is 20–20,000 Hz, resonance
 0–12 dB, drive 0–24 dB and bypass a boolean. Numeric fields are integers.
 Bypass preserves parameters. Older builds with strict keys cannot open
 files containing the new block. Reopen those files with this build or newer.
+
+## Offline EP copies
+
+[Importing from an archive](backup-workflow.md) reuses project v2 and
+kit v1. WAV slot numbers form part of the source label. A pad's physical
+address determines the track note. Audio identity still uses the complete
+source bytes. No live slot binding, archive write-back or connection
+permission is stored. Repeated slots share one source in a copy. The
+staging limit is 127 MiB of declared WAV data for the selected unique
+slots, leaving room for the portable manifest. All ordinary WAV
+restrictions still apply. Originals include any embedded metadata.

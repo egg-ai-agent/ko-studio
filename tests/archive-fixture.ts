@@ -2,7 +2,7 @@ import { crc32 as checksum,deflateRawSync } from 'node:zlib'
 import { example } from '../src/samples/examples.ts'
 
 // Synthetic test data only. No hardware dumps, no actual device IDs or personal data.
-export function projectFixture() {
+export function projectFixture(mode:'mixed'|'notes'|'folders'='mixed') {
   const settings=Buffer.alloc(222,0x7b)
   settings.writeFloatLE(126,4)
   const pad=Buffer.alloc(26)
@@ -16,13 +16,22 @@ export function projectFixture() {
     ['patterns/a01',Buffer.from([0,1,2,0,0,0,0,60,96,20,0,7, 24,0,1,0,0,2,0,3])],
     ['settings',settings],['scenes',scenes],['opaque',Buffer.from('preserve me')],
   ])
+  if(mode==='notes') {
+    entries.delete('opaque')
+    entries.set('patterns/a01',Buffer.from([0,1,2,0,0,0,0,60,96,20,0,0, 48,0,0,60,72,12,0,0]))
+  }
+  if(mode==='folders') {
+    entries.clear()
+    entries.set('pads',Buffer.alloc(0))
+    entries.set('patterns',Buffer.alloc(0))
+  }
   const blocks:Buffer[]=[]
   for(const [name,content] of entries) {
     const header=Buffer.alloc(512)
     header.write(name)
     header.write(content.length.toString(8),124)
     header.fill(32,148,156)
-    header[156]=48
+    header[156]=mode==='folders'?53:48
     const sum=header.reduce((s,v)=>s+v,0)
     header.write(sum.toString(8).padStart(6,'0')+'\0 ',148)
     blocks.push(header,content,Buffer.alloc((512-content.length%512)%512))
@@ -30,12 +39,12 @@ export function projectFixture() {
   return Buffer.concat([...blocks,Buffer.alloc(1024)])
 }
 
-export function archiveFixture(extra='opaque') {
+export function archiveFixture(extra='opaque',mode:Parameters<typeof projectFixture>[0]='mixed') {
   const chunks:Buffer[]=[],list:Buffer[]=[]
   let offset=0
   const meta=JSON.stringify({pak_type:'project',pak_version:1,device_version:'2.5.1',device_sku:'fixture'})
   for (const [key,bytes] of [
-    ['/meta.json',Buffer.from(meta)],['/projects/P01.tar',projectFixture()],
+    ['/meta.json',Buffer.from(meta)],['/projects/P01.tar',projectFixture(mode)],
     ['/sounds/017 Generated.wav',Buffer.from(example('Handclap'))],[extra,Buffer.from('ok')],
   ] as const) {
     const filename=Buffer.from(key)

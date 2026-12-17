@@ -1,0 +1,97 @@
+# Make a beat from an EP archive
+
+Use **Device → Inspect .pak / .ppak** in the same Chrome profile and at
+the same URL as your other projects. The file picker grants access to the
+selected file. No connected sampler, microphone or MIDI permission is
+required. Studio has no restore or write command.
+
+## First session with the factory sounds
+
+1. Save your current work in Library. Keep a portable project backup if you
+   want the audio as well as the notes. Leave MIDI disconnected or turn
+   output Off. Stop USB monitoring to hear the local sounds in isolation.
+   Use a low listening volume.
+2. Select the [manufacturer's EP-133 factory archive](https://teenage.engineering/apps/ep-sample-tool/assets/ep-133-factory-content-DRyE_DHC.pak).
+   On the development Mac the tested copy is in the repository's ignored
+   private folder as `ep-133-factory-DRyE_DHC.pak`. In the macOS file picker
+   use **Shift + Command + G** to enter a path. The app makes no network
+   requests for this content.
+3. Click **P01**, then try the bottom left Group A pad. It plays the
+   unprocessed kick WAV. Try A1 to hear the snare. Pad names reflect this
+   archive's assignments. Another project, including Night shift, may put a
+   different sound on exactly the same physical key.
+4. Click **Open house loop**. This puts the 12 populated Group A pads on
+   a fresh grid and adds a Studio-created one-bar rhythm. Press **Play**.
+   The four kicks mark the beats. The clap plays on beats two and four.
+   The open and closed hats share choke group 1. Try reducing swing from
+   54% to 50% while listening to the quiet closed hats.
+5. Click a source below a track name to adjust level or choose **Edit
+   sound**. Save the result under a new project name. Use **Render →
+   Render stereo WAV** to capture the local loop.
+
+The starter is offered for P01 of the recognised factory 1.1.0 layout
+with the expected slots and names. The factory pack contains no recorded
+patterns. No factory audio or project data is bundled with KO Studio.
+
+| Pad in P01 | WAV slot | Part in the Studio rhythm |
+| --- | --- | --- |
+| A period | 001 | Kick |
+| A Enter | 300 | Clap |
+| A6 | 218 | Open hat |
+| A5 | 200 | Closed hat |
+| A4 | 317 | Tambourine |
+| A7 | 343 | Percussion |
+
+## Choose how much to bring across
+
+| Action | Result |
+| --- | --- |
+| Search by name or number | Filters the WAV list. Selecting a sound reads its original waveform and format. Audition WAV plays it locally. |
+| Click an assigned pad | Plays a single local preview. A new selection stops the previous sound. Stop, Panic, hiding the page and leaving Device also cancel audition. |
+| Save to Samples | Adds one editable source in Samples → Saved copies. Pick a unique name. |
+| Copy from → All groups or a selected group | Sets the scope for the kit or blank grid. Empty and unlisted pads are excluded. Missing WAVs block the affected copy. |
+| Save local kit | Stores the pad addresses and their sounds together in Library. Existing named kits and the current beat stay intact. Loading a kit later preserves existing notes by pad address and leaves unmatched rows alone. Check unmatched routes before Play. |
+| Open blank grid | Creates a 126 BPM local project with the selected sounds and no notes. |
+| Open pattern in Studio | Creates a separate local loop from the selected native group when supported. Only pads used by the notes are copied. |
+| Close backup | Releases the inspection session. Explicitly saved copies remain in browser storage. |
+
+Opening any grid replaces the working copy and stops playback. Undo can
+restore it during this session. Save before opening to preserve it across
+a reload. Neither kit nor project import replicates hardware trimming,
+tuning, fader settings, effects or playback mode. Unassigned virtual pads
+retain the normal MIDI routing rules. Software pad input is opt-in.
+
+## Native pattern conversion
+
+This part has **synthetic fixture evidence only**. Compare the captured
+notes and the current Studio projection in Device. One group can open
+locally when it fits 1, 2 or 4 straight 4/4 bars, integer 40–240 BPM,
+one hit per pad per sixteenth, valid velocities and the recorded pad root.
+The conversion rejects automation, missing samples, unsupported pitch,
+non-grid notes and ambiguous collisions. It does not infer a new tempo.
+Native scenes, song order, pad processing and event flags stay in the
+original archive.
+
+Each step spans 24 ticks on the assumed 96-tick timeline. Studio uses
+whole percentages from 5% to 95% for a gated note. For example, a
+20-tick duration becomes 83% or 19.92 ticks. Every rounded or limited
+gate is listed. Review these changes and explicitly accept them before
+opening. Keep the archive for any future exact work.
+
+## Reproduce the checks
+
+The usual test suite uses generated data. For the extra, local factory
+checks put the original file in private/ and run the following commands.
+
+```sh
+npm run verify:backup -- private/ep-133-factory-DRyE_DHC.pak
+KO_FACTORY_ARCHIVE=private/ep-133-factory-DRyE_DHC.pak npm run check
+```
+
+The first command reads each recognised project and WAV locally, checks
+member integrity, and prints a SHA-256 digest and aggregate counts. It
+does not print sample names or extract audio. A nonzero exit indicates a
+failed read, rejected WAV or unresolved sample reference. The optional
+browser checks target this specific public factory layout in temporary
+Chrome profiles, with MIDI inaccessible and the listening bus disconnected.
+See [verification](verification.md) and the [compatibility report](device-research.md).

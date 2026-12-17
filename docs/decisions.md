@@ -88,3 +88,17 @@ on the instrument so two pads sharing a revision can sound different.
 Optional settings allow existing projects and kits to load dry. The live
 and offline graph is shared. Use an independent short gain envelope for
 choke and gate release so a future cut cannot modify an earlier attack.
+
+## ADR 010 · Treat archive data as a source for new local work
+
+Use the EP-133 factory archive as optional integration evidence. Keep it
+outside the app and Git. Directory-only project entries need valid headers
+and termination. Never interpret them as approval or available capacity.
+
+Separate inspection, audition, local kit storage and opening a working
+project. A kit save commits all referenced originals and the kit together.
+An open creates independent, explicitly local instruments. Reuse the
+standard project format and preserve preferences. Reject notes outside
+the supported grid and require acknowledgement for rounded gate lengths.
+The optional P01 rhythm is authored in Studio for a specific observed
+layout. It is independent of native project exchange.
