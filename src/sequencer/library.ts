@@ -153,7 +153,8 @@ export class Workspace {
     void this.library.put(doc).then(() => {
       if (this.writes === id) {
         this.update({saved:true})
-        if (localStorage.getItem(recoveryKey) === JSON.stringify(doc)) localStorage.removeItem(recoveryKey)
+        const pending = localStorage.getItem(recoveryKey)
+        if (pending && pending === JSON.stringify(doc)) localStorage.removeItem(recoveryKey)
       }
     }).catch(this.report)
   }

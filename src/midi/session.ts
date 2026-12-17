@@ -213,7 +213,7 @@ export class MidiSession {
       const at = gate.start > now ? gate.start + 1 : undefined
       this.send(gate.port, notePacket(false, gate.channel, gate.note, gate.velocity), at)
     }
-    this.drain = !cleared && this.latestDeadline > now ? this.latestDeadline + 2 : 0
+    this.drain = Math.max(this.drain, !cleared && this.latestDeadline > now ? this.latestDeadline + 2 : 0)
     this.latestDeadline = 0
     this.scheduled = []
     this.releaseAll()

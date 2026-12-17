@@ -91,12 +91,6 @@ export class Transport {
 
   configure(bpm: number, swing: number) {
     if (!(bpm >= 40 && bpm <= 240 && swing >= 50 && swing <= 70)) throw RangeError('Timing out of range')
-    if (bpm !== this.tempo && this.active && this.mode !== 'follow') {
-      // Keep all committed deadlines. Start a fresh slope at the first unsent pulse.
-      this.origin = this.deadline(this.next)
-      this.originPulse = this.next
-      this.period = tempoMs(bpm) / pulses
-    }
     this.tempo = bpm
     this.shuffle = swing
   }
@@ -129,6 +123,13 @@ export class Transport {
         while (this.active && this.deadline(this.next) <= now + horizon) {
           const at = this.deadline(this.next)
           const pulse = this.next++
+          // Finish the previous swing pair before changing slope. A large
+          // speed-up cannot overtake an already delayed offbeat.
+          if (pulse % (2 * perStep) === 0 && this.period !== tempoMs(this.tempo) / pulses) {
+            this.origin = at
+            this.originPulse = pulse
+            this.period = tempoMs(this.tempo) / pulses
+          }
           // Never burst stale ticks or notes after a late browser wakeup.
           if (at < now - 4) continue
           if (this.mode === 'master') this.hooks.pulse(at)
@@ -167,7 +168,8 @@ export class Transport {
   }
 
   private enqueue(index: number, at: number) {
-    const duration = stepMs(Math.min(240, Math.max(40, this.bpm)))
+    const duration = this.mode === 'follow'
+      ? stepMs(Math.min(240, Math.max(40, this.bpm))) : this.period * perStep
     const shift = swingDelay(index, this.shuffle, duration)
     const tick = { index, at: at + shift, duration: duration + (index % 2 ? -shift : swingDelay(1, this.shuffle, duration)) }
     this.queue.push(tick)
@@ -189,13 +191,17 @@ export class Transport {
     const tick = this.positions.findLast(t => t.at <= now)
     const index = tick ? tick.index % length : 0
     const fraction = tick ? Math.max(0, Math.min(.9999, (now - tick.at) / tick.duration)) : 0
-    return { index, started: !!tick, bar: Math.floor(index / stepsPerBar) + 1,
+    return { index, ordinal:tick?.index ?? 0, started: !!tick, bar: Math.floor(index / stepsPerBar) + 1,
       beat: Math.floor(index / subdivisions) % beatsPerBar + 1,
       tick: Math.floor((index + fraction) * ppqn / subdivisions), fraction }
   }
 
+  nearestOrdinal(now: number, quantise: 1 | 2 | 4) {
+    const { ordinal, fraction } = this.position(stepsPerBar, now)
+    return Math.round((ordinal + fraction) / quantise) * quantise
+  }
+
   nearest(length: number, now: number, quantise: 1 | 2 | 4) {
-    const { index, fraction } = this.position(length, now)
-    return (Math.round((index + fraction) / quantise) * quantise) % length
+    return this.nearestOrdinal(now, quantise) % length
   }
 }

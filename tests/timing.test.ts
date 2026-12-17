@@ -100,3 +100,15 @@ test('clock follower counts incoming pulses, estimates tempo, avoids echo and st
   transport.receive(0xf8,time.ms)
   assert.equal(steps.length,5)
 })
+
+test('a sixfold speed change cannot overtake an already delayed offbeat', () => {
+  const {transport,time,steps} = setup()
+  transport.configure(40,70)
+  transport.play()
+  time.run(390)
+  transport.configure(240,70)
+  time.run(1150)
+  assert.deepEqual(steps.slice(0,3).map(t=>t.at),[32,557,782])
+  assert.ok(steps.every((s,i)=>s.index===i && (!i || s.at>steps[i-1].at)))
+  assert.equal(steps[4].at,907)
+})

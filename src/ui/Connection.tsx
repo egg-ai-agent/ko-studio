@@ -67,9 +67,13 @@ export function Guide({ close }: { close: () => void }) {
   return <dialog ref={ref} aria-label="Quick guide" onClose={close}>
     <button className="close" onClick={() => ref.current?.close()} aria-label="Close guide"><Icon name="close"/></button>
     <h2>Quick guide</h2>
+    <h3>Build a beat</h3>
+    <p>Play Classic house at 126 BPM. With no MIDI output the sequencer uses local drum previews.
+      Drag to paint steps. Shift-click a hit to edit velocity, chance and duration.
+      Try Academy for a guided beat, or Library to save a named copy.</p>
     <h3>Try a pad</h3>
     <p>Press a pad to see its note in the display. With no MIDI output, events are marked
-      <b> SIM</b> and stay in this browser. The graphic responds to notes. USB monitoring is separate. Choose Find audio, check both devices and click Monitor.</p>
+      <b> SIM</b> and stay in this browser. The graphic responds to notes. USB monitoring is separate. Choose Find audio, check EP-133 → Mac mini Speakers and click Monitor. On the tested unit, turning the sampler volume to zero leaves USB audio audible.</p>
     <h3>Connect your K.O. II</h3>
     <p>Stop recording and sampling, exit Keys mode and lower the volume. Connect by USB-C,
       choose <b>Connect MIDI</b> in desktop Chrome and allow MIDI. Check both ports.

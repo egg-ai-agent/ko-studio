@@ -12,6 +12,7 @@ export class Studio {
   private preview = new Preview()
   private serial = 0
   private auditionId = 0
+  private recorded = new Map<number, number>()
   private timers = new Set<ReturnType<typeof setTimeout>>()
   private state = {
     sync: 'notes' as Sync, running:false, armed:false, click:false, message:'',
@@ -42,6 +43,9 @@ export class Studio {
         const { pattern, prefs } = work.doc
         const step = index % lengthOf(pattern)
         for (const h of activeTracks(pattern,step)) {
+          // The physical instrument already sounded this overdub. Let it
+          // enter the loop on the next pass, even for an early, short tap.
+          if (this.recorded.get(h.track.note) === index) continue
           const gate = duration * h.duration / 100
           if (midi.hasOutput) {
             const result = midi.schedule(h.track.note, prefs.channel, h.velocity, at, gate)
@@ -57,6 +61,7 @@ export class Studio {
         ++this.serial
         for (const timer of this.timers) clearTimeout(timer)
         this.timers.clear()
+        this.recorded.clear()
         midi.panic()
         this.preview.stop()
         this.set({running:false,armed:false,message})
@@ -72,7 +77,9 @@ export class Studio {
           entry.note === undefined || !byNote.has(entry.note)) return
       const position = this.transport.position(lengthOf(work.doc.pattern), entry.timestamp)
       if (!position.started && this.state.sync === 'follow') return
-      const index = this.transport.nearest(lengthOf(work.doc.pattern), entry.timestamp, work.doc.prefs.quantise)
+      const ordinal = this.transport.nearestOrdinal(entry.timestamp, work.doc.prefs.quantise)
+      this.recorded.set(entry.note,ordinal)
+      const index = ordinal % lengthOf(work.doc.pattern)
       const { note, velocity } = entry
       work.edit(doc => record(doc.pattern,index,note,velocity!))
     }

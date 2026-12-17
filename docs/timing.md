@@ -6,7 +6,7 @@ has 96 internal ticks per quarter, four beats per bar, four sixteenths per
 beat and six MIDI clocks per sixteenth. Swing is 50–70% of an eighth-note
 pair. At 60%, the second sixteenth starts 60% through the pair. Beat and
 bar boundaries stay fixed. Tempo changes preserve the committed window and
-change the slope at the next unsent pulse.
+change the slope at the first unscheduled eighth-note boundary, so a delayed offbeat cannot be overtaken.
 
 A self-scheduling 10 ms wakeup fills a 42 ms window. Timestamped Web MIDI
 and Web Audio deadlines carry the timing. Rendering reads positions.
