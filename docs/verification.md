@@ -1,5 +1,11 @@
 # Verification record
 
+## Post-incident stability and backup preflight · 17 December 2026
+
+The owner reported a normal display, pad response and playback with USB power during the short post-recovery check. This is a positive functional observation. It leaves battery-only operation, sustained behaviour, storage integrity and the cause of the interruption open. KO Studio did not connect to the instrument. Live FILE access stays suspended.
+
+The new offline [P01 checker](backup-workflow.md#capture-a-private-p01-backup-after-an-interruption) reports scene references, marker bytes, member sizes and agreement with the historical prefixes. Two new tests check the synthetic A22/B04 pair, missing members, invalid containers, privacy and original-file preservation. The factory file and older public PPAK both correctly report absent targets. With both optional public archives, 97 Node and 64 Chrome tests passed, including the production isolation check. TypeScript passed.
+
 ## Phase 4A / 5A · Offline reliability and portability · 17 December 2026
 
 **No physical session during this iteration.** No hardware inquiry, note, live file access, recording or persistent change. The normal display after recovery was the last owner observation. The [incident reconstruction and later checklist](incident.md) distinguish inferred request order from evidence. The production bundle excludes the file codec, reader, inventory UI, replay and lab. No private backup was opened.

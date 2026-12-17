@@ -8,6 +8,8 @@ app has no live inventory action. Do not use an older preview for this.
 Storage, samples, pads and project counts refer to earlier measurements.
 A normal display after restart does not establish that data is intact.
 
+For the owner-led stability check and official download see [capture a private P01 backup](backup-workflow.md#capture-a-private-p01-backup-after-an-interruption).
+
 For offline inspection, leave Studio MIDI disconnected. In **Device**
 choose **Inspect .pak / .ppak** and open an existing archive. The
 [public factory workflow](backup-workflow.md) requires no connection.

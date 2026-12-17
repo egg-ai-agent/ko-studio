@@ -115,6 +115,7 @@ an unplugged cable.
 | `npm run check` | Unit tests, type check, production build and Chrome tests |
 | `npm run benchmark` | Optional virtual CoreMIDI [timing benchmark](docs/timing.md) on macOS with Chrome and Apple developer tools |
 | `npm run verify:backup -- path/to/archive.pak` | Offline archive checks and aggregate counts, no MIDI or file extraction |
+| `npm run verify:patterns -- path/to/archive.ppak` | Compare offline P01 with the [A22 and B04 observations](docs/native.md) without decoding sample audio |
 | `npm run verify:ports` | Separate, optional **physical** check with a trusted dev server running on port 5173. See the [procedure](docs/hardware-check.md). |
 | `npm run verify:firmware -- --ready` | Optional **physical** identification using a fresh local build. Follow the [preparation steps](docs/hardware-check.md#read-the-installed-firmware) first. |
 

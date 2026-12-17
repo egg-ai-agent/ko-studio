@@ -5,6 +5,19 @@ the same URL as your other projects. The file picker grants access to the
 selected file. No connected sampler, microphone or MIDI permission is
 required. Studio has no restore or write command.
 
+## Capture a private P01 backup after an interruption
+
+**Keep Studio closed during the physical check and download.** This is an owner-operated procedure. The [incident checklist](incident.md) comes first. No live storage session in KO Studio is needed.
+
+1. Save the working Studio project, stop monitoring and playback, disconnect MIDI and close other music tools. On the sampler check that recording and sampling are off. If you have working batteries, switch off normally when idle, disconnect USB, then switch on without holding buttons. With USB power only, leave it connected and keep USB clients closed. This second option cannot check standalone power.
+2. At low listening volume, try one familiar pad. With recording disarmed, use PLAY alone for about 30 seconds, then PLAY again to stop. Check display, sound and stop response. Leave the project, pattern, scene and settings as they are. A silent empty pattern cannot prove playback works. A fault, freeze, unexplained silence or restart means stop here. Note the display and consult [support](https://support.teenage.engineering/hc/en-us/requests/new) if the problem persists.
+3. Only after a normal check, connect directly by USB-C and use **one** Chrome tab with the [official EP Sample Tool](https://teenage.engineering/apps/ep-sample-tool). Allow MIDI for that site if prompted. Wait for the library to finish loading and confirm that the expected device is available. Stop on repeated reconnects or errors.
+4. Choose **Backup and restore → Project → 01 → Download**. Select the project in the backup dialog. No changes on the sampler are needed. This backs up P01, which held both target patterns at the earlier observation. A full device backup is a separate **System** operation. An existing full backup containing P01 can be used instead. Skip Upload, Restore, updates, factory content and pad or sample edits. See the [manufacturer's backup instructions](https://support.teenage.engineering/hc/en-us/articles/11639171890204-how-to-use-the-EP-sample-tool).
+5. Leave USB and power in place through completion. Wait for the download to finish, choose **Dismiss** and close the tool. If the tool reports an error, stop and note its message. Avoid repeated attempts. If a transfer must be cancelled, use the official tool's **Abort** control and wait for idle.
+6. Keep the original file in a safe location. Copy the completed archive to an ignored local folder such as `private/backups/`. Avoid cloud storage, Git and shared test fixtures. From this point all checks work with the sampler disconnected.
+
+The local command `npm run verify:patterns -- "private/backups/your-file.ppak"` accepts an official project or system archive. It hashes the file, checks metadata and P01 member integrity, and compares lengths and six-byte prefixes for A22 and B04. It reports scene links separately. Exit 2 indicates a missing project or target. Exit 1 indicates an input or parser error. The comparison does not validate other projects, decode sample audio or prove note meanings. Keep the original archive even if a member differs. For broader checks use [the archive verifier](#reproduce-the-checks).
+
 ## First session with the factory sounds
 
 1. Save your current work in Library. Keep a portable project backup if you
