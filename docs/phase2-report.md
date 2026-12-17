@@ -61,8 +61,9 @@ The owner noticed possible missed hits when layering sounds. The production
 sequencer submitted 1,144 note attacks and 1,144 releases in a separate
 virtual test with stacks from 2 to 48 notes. All arrived in order as 128
 complete timestamp groups. This exercises scheduling and delivery up to
-the virtual endpoint. The cause of any audible omissions on the EP-133
-remains unresolved. Use [Playback diagnostics](sequencing.md) to isolate
+the virtual endpoint. The owner subsequently reported that the apparent
+omissions seemed resolved. Their cause is unknown. If they recur, use
+[Playback diagnostics](sequencing.md) to isolate
 software skips, then compare individual sounds and hardware mute groups.
 
 An unconnected interactive context in headless Chrome reported 48 kHz,
@@ -80,7 +81,7 @@ hardware setup. Browser storage belongs to a specific profile and origin.
 Export JSON before using a different port or clearing site data.
 
 Finish the [physical checklist](phase2-acceptance.md) before acceptance,
-especially dense hits, measured stereo monitoring, long patterns, armed
+especially measured stereo monitoring, long patterns, armed
 recording and both clock directions. For Phase 3, prioritise reproducible
 audio latency measurements and a small non-destructive local sample editor
 with audition, trim, fades, normalisation and offline export. Extend

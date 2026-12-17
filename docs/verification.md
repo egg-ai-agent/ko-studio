@@ -24,14 +24,16 @@ workaround was unnecessary and has not been tested.
   Mac working. No individual B–D logs, channel separation test or negotiated
   stream settings were reported. Phase 1 had separate raw A7 evidence.
 - Disconnect and reconnect worked well according to the owner.
-- During sequencer playback, stacked hits sometimes seemed missing or
-  obscured by other sounds. This is an open observation. The isolated
+- The owner initially heard possible omissions on stacked beats and later
+  reported on 17 December that the issue appeared resolved. No repeatable
+  failure or specific hardware fix has been established. The isolated
   [CoreMIDI stress test](timing.md) received all 2,288 messages. It does not
   verify the sampler's mix or prove a cause. Playback diagnostics now show
   submitted attacks, peak stack, skipped late steps and note ownership conflicts.
 
 **Outstanding physical acceptance.** Use the [14 checks](phase2-acceptance.md).
-Isolate the reported stacked-hit issue. Record representative group mappings,
+If a stacked hit goes missing again, record the pattern and diagnostics.
+Record representative group mappings,
 stereo separation, clipping, playing feel and instrumented latency where possible.
 Confirm the long loops, swing, mute, solo, velocity, overdub, both sync
 directions, repeated stops and manual audio restart individually. Local pattern
