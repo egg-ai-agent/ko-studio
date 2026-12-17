@@ -1,5 +1,82 @@
 # Verification record
 
+## Read-only inventory · 17 December 2026
+
+**Physical evidence.** A USB EP-133 reported OS and software 2.6.1 in
+normal mode. The owner confirmed readiness. Three isolated Chrome sessions
+checked the directory layout, collected sound and project details, then
+compared every pad with the serialized project records. Each held a
+nonblocking advisory lock on `/tmp/ep-device.lock`, verified identity and
+firmware before FILE, used one outstanding request and closed both MIDI
+ports. The runs sent 27, 1,451 and 1,313 inquiries respectively. No audio
+GET, notes, playback, subscriptions, writes, project switching or resets.
+Raw device data stayed in memory. No personal archives, sound names or
+unit identifiers were added to the repository.
+
+| Sample pool | Bytes | Evidence |
+| --- | ---: | --- |
+| Capacity | 62,853,120 | Reported maximum for the sounds directory |
+| Free | 29,167,776 | Reported available space, 46.41% of capacity |
+| Used | 33,685,344 | Capacity minus free |
+| Listed sound sizes | 33,013,780 | Sum of 309 distinct entries |
+| Difference | 671,564 | Unexplained. No allocation or overhead assumptions. |
+
+Every listed sound had a name and reported `s16` at 46,875 Hz. Of the
+309 slots, 247 were mono and 62 stereo. This confirms the metadata only.
+No audio bytes were retrieved or compared with factory sounds.
+
+| Project | TAR bytes per project | Live assigned pads per project | Matching stored pad records per project |
+| --- | ---: | ---: | ---: |
+| P01, active | 57,856 | 30 | 48, including 18 zero assignments |
+| P02–P05 | 40,960 | 36 | 36 |
+| P06–P09 | 4,096 | 0 | 0, directory entries only |
+
+All 432 pad metadata reads completed. The 192 stored pad records agreed
+with the corresponding live slots. All 240 positions without a stored
+record reported slot zero. There were **174 nonzero assignments** across
+the nine projects. This counts assignments, which may reuse sounds.
+
+**Interpretation.** The existing decoder read 126 BPM, three populated
+scene entries and a one-entry song list in P01. Its two pattern files
+were A22 (88 bytes) and B04 (32 bytes). Both begin with 1, and their
+lengths do not match the older eight-byte event format. Scene 6 refers
+to both. Treat them as present with undecoded events. Do not infer a
+note count or silence. Screen and listening verification are outstanding.
+
+### Interrupted application trial and recovery
+
+The three completed instrument reads above used isolated probes. A
+later application trial did **not** complete. The sequence matters.
+
+1. The first guarded run stopped at P01 GET open after 704 requests.
+   The composite header validation failed. No project pages followed.
+   The failing field was not captured. Extra bytes were a hypothesis.
+2. A subsequent run with a different header check lost the USB route
+   on request 26, while reading sound metadata. The OS registered the
+   device again. The new run never reached the changed header check.
+3. After the owner reported a normal display, a fresh session sent
+   one universal identity inquiry and received an unexpected response.
+   No GREET or FILE request followed. The owner then reported changing
+   numbers and letters. There was no stable error code. All hardware
+   checks stopped. The normal display returned after an ordinary power
+   cycle. There have been no further device requests.
+
+No persistent write, reset, format or restore command was sent. The
+cause remains unknown. An interrupted read may leave session state.
+No concurrent client or particular firmware fault was established.
+Post-restart data integrity and repeatable safe read access remain
+unverified. The production application excludes the experimental FILE
+reader. See [inventory status](hardware-check.md#inventory-status).
+
+**Software evidence.** All 129 checks passed, including 69 Node tests and
+60 Chrome tests, strict TypeScript and a production build. A bundle test
+checks that neither the inventory codec nor the simulator ships with the
+application. The automated suite uses the optional public
+factory archive and synthetic MIDI. A separate in-memory browser lab
+covers simulated inventory, cancellation mid-project, mismatched reply
+IDs, unsupported firmware, snapshot disposal and layout checks at 320,
+390, 860 and 1420 CSS pixels. These tests cannot establish hardware safety.
+
 ## Direct identification · 17 December 2026
 
 **Physical result.** The connected K.O. II reported **OS 2.6.1** and
@@ -30,9 +107,8 @@ tabs, cancellation, timeouts, disconnection and cleanup. The factory tests
 still use only the public pack. The identification panel was checked at
 320, 390, 1024 and 1420 CSS pixels with MIDI disabled.
 
-**Next investigation.** Establish an independently verified way to
-determine storage and occupied slots without conflicting with another
-client. Live FILE sessions remain outside this check. See the
+The later inventory runs above cover storage and occupied slots. The
+standalone firmware check still ends before FILE. See the
 [compatibility matrix](device-research.md).
 
 ## Factory archive and local copies · 17 December 2026

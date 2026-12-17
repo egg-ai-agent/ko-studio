@@ -1,5 +1,27 @@
 # EP-133 hardware check
 
+## Inventory status
+
+**Live FILE access is suspended following a device error.** The normal
+app has no live inventory action. Do not use an older preview for this.
+[Read the incident record](verification.md) for the exact sequence.
+Storage, samples, pads and project counts refer to earlier measurements.
+A normal display after restart does not establish that data is intact.
+
+For offline inspection, leave Studio MIDI disconnected. In **Device**
+choose **Inspect .pak / .ppak** and open an existing archive. The
+[public factory workflow](backup-workflow.md) requires no connection.
+Read the archive version and source before interpreting slot numbers.
+An archive cannot tell you current free space. Newer pattern records
+remain listed with undecoded notes and cannot be converted.
+
+If the display issue returns, stop using MIDI tools. Note the exact
+characters or take a short video if possible. Check the manufacturer's
+[error code table, section 14.4](https://teenage.engineering/guides/ep-133/system)
+and [contact support](https://support.teenage.engineering/hc/en-us/requests/new).
+Avoid formatting, factory reset or restore as a diagnostic step. The
+manufacturer warns that formatting erases sounds.
+
 ## Read the installed firmware
 
 1. Connect one K.O. II by USB in normal mode. Stop playback, recording

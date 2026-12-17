@@ -1,8 +1,10 @@
 # EP-133 read-only discovery · 17 December 2026
 
-**Connected unit.** Two direct checks established **EP-133, OS 2.6.1,
-software 2.6.1, normal mode**. Both used only identity and metadata.
-See the [procedure](hardware-check.md#read-the-installed-firmware)
+**Connected unit.** Two initial checks established **EP-133, OS 2.6.1,
+software 2.6.1, normal mode**. Subsequent live inventory checks covered
+sample storage, 309 sound slots, nine projects and 432 pad positions.
+A subsequent trial was interrupted and live FILE access is disabled.
+See [inventory status](hardware-check.md#inventory-status)
 and [physical evidence](verification.md).
 
 **Offline evidence.** A browser can inspect a selected file locally without
@@ -10,8 +12,7 @@ opening a MIDI port. The prototype can compare a group pattern with the
 working Studio loop. The [public factory archive](https://teenage.engineering/apps/ep-sample-tool/assets/ep-133-factory-content-DRyE_DHC.pak)
 passed inventory, WAV, pad map, audition and local kit checks. It contains
 no recorded patterns. Native pattern conversion has synthetic evidence
-only. Current sampler contents and capacity remain unknown. Persistent
-hardware exchange remains blocked.
+only. Persistent hardware exchange remains blocked.
 
 ## Connected sampler
 
@@ -34,6 +35,34 @@ and prevent automatic retries. Recognition by name and protocol is a
 compatibility check. A virtual endpoint can imitate a real sampler.
 No raw metadata or unit identifiers enter the console or saved projects.
 The installed version cannot establish how the FILE protocol behaves.
+
+## Live inventory
+
+**Research only.** These are observations from direct probes. The released
+app has no FILE transport. The protocol reader runs only in simulation.
+
+The [Sample Tool client](https://teenage.engineering/apps/ep-sample-tool/assets/index-DYO1MrOF.js)
+reads `max_capacity` and `free_space_in_bytes` from the sounds directory.
+It identifies the active project from the projects directory. The
+[community protocol description](https://github.com/kmorrill/ep-series-sysex/blob/891a905c5faf8b5c7b0ae1bdfee260c21f7417eb/docs/file-protocol.md)
+describes the older file tree, ordered GET pages, session risks and
+possible discrepancies in pad metadata. The [pad indexing table](https://github.com/kmorrill/ep-series-sysex/blob/891a905c5faf8b5c7b0ae1bdfee260c21f7417eb/docs/midi-reference.md)
+and the file notes disagree about archive order. On the connected
+2.6.1 unit, top row first for both sources matched every stored pad
+record. MIDI pitches still run from the bottom row upwards. This does
+not independently confirm the sound or performance routing of each key.
+
+| FILE request | Scope and bounds |
+| --- | --- |
+| INIT | Flags zero, no subscription, 4 MiB maximum, observed chunk size 512. No persistent changes requested. |
+| LIST | Root, sounds, projects and group/pad directories below listed projects. Check IDs, file types, counts and duplicate entries. |
+| Metadata GET | Storage, active project, listed sound fields and pad slot references. Preserve disagreement with the project instead of guessing. |
+| Project GET | Only listed project IDs, zero offset, consecutive pages and exact declared size. No GET for sound audio. |
+
+No other FILE operations are encoded. The [physical record](verification.md)
+separates observed responses from interpretations. Directory sizes are
+independent of allocator accounting. Never infer safe upload destinations
+from a directory gap, a zero assignment or a folder-only TAR.
 
 ## Try the inspector
 
@@ -61,12 +90,14 @@ The installed version cannot establish how the FILE protocol behaves.
 | --- | --- | --- |
 | MIDI notes and USB monitor | Physical observations | A7 in and out, independent sampler and Mac volume and reconnect. Latest pad test produced Mac audio and meter activity. See [verification](verification.md). |
 | MIDI identity and installed OS | Physical verification on 2.6.1 | One EP-133, model SKU TE032AS001. Identity matched twice. The separate metadata replies agreed on both versions. Other SKUs, modes and firmware are untested. |
-| Free space, occupied slots, voice availability | Unknown | Published storage figures vary. No capacity probe or derivation from archive size. See [audio and sample limits](research.md#audio-and-sample-limits). |
+| Sample storage and inventory | Physical verification on 2.6.1 | Sound pool capacity, free bytes, occupied IDs, names, sizes, rates, channels and formats. Voice availability and writable capacity remain untested. |
 | PAK inventory, sample and project reads | Public factory archive verified offline | Nine project members, 309 decodable WAVs. PPAK and other releases require independent checks. Model metadata is unauthenticated. |
 | Local sample and kit copies | Factory kit and synthetic shelf checks | Raw sources only. Registered sound edits on hardware are outside the copy. |
-| Assignments, events, scenes, song list and tempo | Experimental, offline | Factory pad assignments checked offline. Recognises valid directory-only members. Import of compatible single-group notes tested on synthetic fixtures. Unknown members stay opaque. |
+| Pad assignments | Physical comparison | 192 stored records matched live metadata. Another 240 positions reported zero without a stored record. |
+| Patterns, scenes, song list and tempo | Experimental interpretation of live TARs | P01 had two version-1 pattern files. Both stay opaque. Scene references, song and tempo are decoded but have no listening or screen confirmation. |
 | Native comparison and round trip | Experimental, offline | One group at a time. A fixture-only trial changes known velocity bytes on a copy and restores the entire original project TAR byte for byte. No regenerated ZIP or hardware restore test. |
-| Live FILE inventory, project access and sample retrieval | Unsupported | No FILE command or transfer session is implemented. Normal Web MIDI still requests SysEx off. |
+| Native project retrieval | Suspended after interruption | Nine project archives were read during probing. The later app scan failed at a header check. No activation, export or restore. |
+| Direct audio retrieval | Unsupported | Sound content is outside the allowed read operations. Performance MIDI keeps SysEx off. |
 | Native project, kit and sample writes | Unauthorised and unavailable | No command builder, transfer, automatic hardware recording or restore. |
 
 ## Source review
@@ -103,9 +134,8 @@ covers asynchronous reads. It cannot interrupt synchronous parsing.
 Community FILE implementations describe packed manufacturer messages,
 correlated directory and metadata requests and chunked file retrieval.
 The [community file notes](https://github.com/kmorrill/ep-series-sysex/blob/891a905c5faf8b5c7b0ae1bdfee260c21f7417eb/docs/file-protocol.md)
-warn about concurrent file sessions. Studio never initiates one. Any
-future live file adapter needs a distinct
-permission gesture, a confirmed device and firmware, closed Sample Tool,
+warn about concurrent file sessions. A future reader would need a distinct
+gesture, a confirmed device and firmware, closed Sample Tool,
 stopped playback, exclusive tab ownership, no open transfer, bounded
 response assembly and cancellation on route loss. A browser lock cannot
 exclude another application. Stop on contention or uncertainty and

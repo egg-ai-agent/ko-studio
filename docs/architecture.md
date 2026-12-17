@@ -147,7 +147,7 @@ Compare timing, cancellation, bundle impact and offline rendering in a
 measured prototype before adopting an audio layer.
 
 The sample library stays separate from MIDI session state.
-Device file access would require its own permission boundary,
+Hardware writes would require their own permission boundary,
 firmware-specific fixtures, a preview of the exact target and change, explicit
 authorisation per destructive operation, a recoverable backup and read-back
 verification. No such pathway exists in this build.
@@ -164,13 +164,29 @@ An exact universal identity must precede one empty metadata request.
 fields. The view receives a timestamped, in-memory summary. Normal MIDI
 drops SysEx before decoding or logging. No raw message API reaches React.
 
-Permission, each port open, each reply and cleanup have deadlines of
-30 s, 2.5 s, 1.8 s and 1.5 s respectively. Late grants cannot send.
+Permission, each port open, each identity reply and cleanup have deadlines
+of 30 s, 2.5 s, 1.8 s and 1.5 s respectively. Late grants cannot send.
 Leaving Device, hiding the tab, cancellation, transport changes or route
 loss interrupt the check. Detach listeners, close ports and release
 ownership on exit. No retry or automatic reconnect. Chrome permission
 may outlive the session. Other origins, profiles and native clients
 cannot be excluded by this lock. Close them before checking.
+
+**Inventory simulation.** The production entry point has no FILE transport.
+The separate browser test builds `tests/inventory.html` in memory. Its
+only responder is a Playwright function backed by generated data. An
+independent test checks the modules in every application bundle. A live
+trial exposed unresolved [failure handling](verification.md).
+
+In simulation, `src/device/inventory.ts` verifies model, mode and firmware.
+The typed FILE codec encodes only unsubscribed INIT, expected directory
+and metadata reads, and project GET. Check response direction, command,
+transaction ID, status, page echo and size before assembling any data.
+A project read ends exactly at the declared size. Each project is limited
+to 4 MiB, the full set to 8 MiB and each metadata record to 8 KiB.
+A mismatch in the final storage or active project check rejects the entire
+snapshot. This cannot guarantee atomicity. The lab exercises cancellation,
+assignment comparison and local browsing with no Web MIDI adapter.
 
 **Offline archive.** Device also mounts an ephemeral backup inspector. The archive reader handles
 container bounds and checksums. ReadSession validates queries, correlates

@@ -28,6 +28,7 @@ export function inspectProject(tar:Uint8Array) {
   const entries=members(tar)
   const assignments=new Map<number,NativePad>()
   const patterns:NativePattern[]=[]
+  const opaquePatterns:{label:string,bytes:number}[]=[]
   const unknown:string[]=[]
   const seen=new Set<string>()
   let bpm:number|undefined
@@ -68,9 +69,14 @@ export function inspectProject(tar:Uint8Array) {
       }
       if(bytes[612]<=99) song=Array.from(bytes.subarray(613,613+bytes[612]))
       else unknown.push('song order')
-    } else unknown.push(name)
+    } else {
+      // 2.6.1 also produced version-1 pattern records. Keep them visible
+      // without interpreting their shorter events as the older note layout.
+      if(pattern) opaquePatterns.push({label:pattern[1].toUpperCase()+pattern[2],bytes:bytes.length})
+      unknown.push(name)
+    }
   }
-  return {bpm,assignments,patterns,scenes,song,unknown,directoriesOnly:entries.size===0}
+  return {bpm,assignments,patterns,opaquePatterns,scenes,song,unknown,directoriesOnly:entries.size===0}
 }
 
 // A dry-run projection only. A sample ID is never inferred from a Studio label.

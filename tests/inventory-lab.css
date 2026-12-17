@@ -1,0 +1,33 @@
+.inventory {font-size:13px}
+.inventory .drawer-heading {flex-wrap:wrap}
+.inventory-metrics {
+  display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:20px;padding:16px;margin:14px 0;
+  border-radius:8px;background:#282a26;color:var(--paper);font:12px/1.4 var(--mono)
+}
+.inventory-metrics>div {display:grid;gap:5px;align-content:start}
+.inventory-metrics span {color:#ff976b;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.inventory-metrics b {font-size:19px;letter-spacing:-.03em}
+.inventory-metrics small {font-size:11px}
+.inventory meter {width:100%;height:10px;appearance:none;background:none}
+.inventory meter::-webkit-meter-bar {background:#53544f;border:0;border-radius:1px}
+.inventory meter::-webkit-meter-optimum-value {background:var(--orange)}
+.inventory-tabs {margin:16px 0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+.inventory-tabs button {flex-direction:column;gap:2px;font:600 13px var(--mono)}
+.inventory-tabs small {font-weight:400}
+.inventory .archive-grid {margin-bottom:0}
+.inventory .archive-grid>div {min-width:0}
+.inventory .archive-keys button[data-linked=true] {border-color:#bd3a0c}
+.inventory .inventory-warning {font-weight:bold;color:#9b310e}
+.inventory .archive-list {font:13px/1.45 var(--mono);background:var(--paper);border:1px solid var(--line);border-radius:5px}
+.inventory .archive-list option {padding:5px 10px}
+.inventory input[type=search] {margin-top:10px;width:100%;max-width:100%}
+.inventory-native {border-top:1px solid var(--line);padding-top:13px}
+.inventory-sound {padding:10px;background:var(--paper);border-radius:6px;margin-bottom:12px;overflow-wrap:anywhere}
+.inventory-links {display:flex;gap:5px;flex-wrap:wrap;max-height:124px;overflow:auto;padding:4px}
+@media(max-width:810px){
+  .inventory-metrics {grid-template-columns:1fr 1fr;gap:12px}
+  .inventory-metrics>div:first-child {grid-column:1/-1}
+  .inventory-metrics b {font-size:16px}
+  .inventory-tabs {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .inventory .archive-grid {grid-template-columns:minmax(0,1fr);gap:10px}
+}

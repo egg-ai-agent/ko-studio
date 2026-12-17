@@ -14,3 +14,5 @@
 @media(max-width:810px) {
   .discovery {grid-template-columns:1fr;gap:12px}
 }
+
+.discovery .inventory-hold {border-left:3px solid var(--orange);padding-left:9px;color:#4a4038}

@@ -115,3 +115,19 @@ Use one explicit gesture and an exclusive same-origin lock. Preserve the
 ordinary MIDI permissions and the offline reader. Never start a FILE session
 to identify a sampler. Store no hardware identifiers, raw replies or
 permissions in the project. See the [evidence](verification.md).
+
+## ADR 012 · Isolate inventory after the interrupted read
+
+The sampler exposes two different views of pad state. Compare live
+metadata with records from the serialized project. Preserve missing
+records, explicit zeroes and conflicts separately. Show the device's
+reported sound capacity and free bytes independently from file totals.
+Keep unknown pattern formats visible without guessing their note events.
+
+A device error followed an incomplete project read and a subsequent
+USB disconnect. Read-only command semantics do not guarantee safe session
+cleanup. Exclude FILE access from the production app. Run the reader
+and panel only against generated data in an isolated test build. Preserve
+the short firmware check and offline archive inspector. Before considering
+a new physical trial, establish how to handle an interrupted GET without
+another command or data loss. See the [incident record](verification.md).

@@ -2,6 +2,25 @@ import { test,expect,type Page } from '@playwright/test'
 import { readWave } from '../src/samples/wave.ts'
 import { archiveFixture } from '../tests/archive-fixture.ts'
 
+test('backup inspector identifies a newer pattern without offering it for conversion',async({page})=>{
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator,'requestMIDIAccess',{value:()=>{
+      document.body.dataset.requested='yes'
+      throw Error('No hardware')
+    }})
+  })
+  await page.goto('/')
+  await page.getByRole('button',{name:'Device',exact:true}).click()
+  await page.getByLabel('EP backup file').setInputFiles({
+    name:'synthetic.ppak',mimeType:'application/octet-stream',buffer:archiveFixture('opaque','recent'),
+  })
+  await page.getByRole('button',{name:'P01'}).click()
+  await expect(page.getByText(/Patterns present with undecoded notes/)).toContainText('A22')
+  await expect(page.getByLabel('Backup pattern').locator('option')).toHaveCount(1)
+  await expect(page.getByLabel('Backup pattern')).not.toContainText('A22')
+  await expect(page.locator('body')).not.toHaveAttribute('data-requested','yes')
+})
+
 test('Device reads a synthetic backup without Web MIDI, project edits or persistent audio',async({page})=>{
   await page.addInitScript(()=>{
     Object.defineProperty(navigator,'requestMIDIAccess',{value:()=>{

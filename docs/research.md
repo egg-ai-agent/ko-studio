@@ -77,11 +77,13 @@ These projects describe manufacturer-specific SysEx frames (manufacturer
 ID `00 20 76`, EP-133 product `33`, FILE command `05`, hexadecimal) with
 request/reply correlation and packed data. Listing, reading, modifying and
 deleting are separate operations. This is **community evidence**, with
-shared provenance in some implementations. No FILE behaviour, payload
-compatibility or write safety is assumed for this unit. No community code
-was imported and no file commands were issued. Performance MIDI requests
-`sysex: false`. The [firmware check](device-research.md) separately requests
-SysEx for identity and metadata. Use the official tool separately for backups.
+shared provenance in some implementations. No community code was imported.
+Performance MIDI requests `sysex: false`. The firmware check separately
+requests SysEx for identity and metadata. The later [inventory check](device-research.md#live-inventory)
+observed a limited read-only FILE subset on OS 2.6.1. Live access is
+now suspended following the [interruption](verification.md). No write safety
+or sample retrieval compatibility follows from these reads. Use the
+official tool separately for backups.
 
 ## Browser, timing and permissions
 

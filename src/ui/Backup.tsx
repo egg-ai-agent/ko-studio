@@ -242,7 +242,8 @@ export const BackupPanel=memo(function BackupPanel({studio,showStudio}:Props) {
     {busy && <p>Reading local archive…</p>}
     {message && <p className="archive-result" aria-live="polite">{message}</p>}
     {backup && project && !project.directoriesOnly && <>
-      <p>{project.bpm?project.bpm+' BPM':'Tempo unlisted'} · {project.assignments.size} pad records · {project.patterns.length} patterns · {project.scenes.length} populated scenes · Song order {project.song.join(' → ')||'unknown'} · {project.unknown.length} opaque members</p>
+      <p>{project.bpm?project.bpm+' BPM':'Tempo unlisted'} · {project.assignments.size} pad records · {project.patterns.length} decoded patterns · {project.scenes.length} populated scenes · Song order {project.song.join(' → ')||'unknown'} · {project.unknown.length} opaque members</p>
+      {!!project.opaquePatterns.length && <p>Patterns present with undecoded notes · {project.opaquePatterns.map(p=>p.label).join(', ')}</p>}
       <details><summary>Pad assignments and scenes</summary>
         <div className="archive-pads">{[...project.assignments].map(([note,p])=>
           <span key={note}>{address(note)} · {p.slot ? p.slot+' '+(backup.samples.get(p.slot)?.name??'unlisted'):'Empty'}</span>)}</div>

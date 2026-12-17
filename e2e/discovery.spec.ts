@@ -208,3 +208,14 @@ test('hiding the page during a read discards the session and does not retry', as
   expect(await closed(page)).toBe(true)
   expect(await sent(page)).toHaveLength(1)
 })
+
+test('released Device page has no FILE action, including after a successful identity check', async ({ page }) => {
+  await setup(page)
+  await expect(page.getByText('Live inventory paused.')).toBeVisible()
+  await expect(page.getByRole('button', {name:/inventory/i})).toHaveCount(0)
+  await start(page)
+  await expect(screen(page)).toContainText('Session closed')
+  await expect(page.getByRole('button', {name:/inventory/i})).toHaveCount(0)
+  expect(await sent(page)).toHaveLength(2)
+  expect(await closed(page)).toBe(true)
+})

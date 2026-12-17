@@ -36,7 +36,14 @@ See the [editor walkthrough and stereo delay exercise](docs/samples.md).
 To [check the installed firmware](docs/hardware-check.md#read-the-installed-firmware),
 leave normal MIDI disconnected and open **Device → Check firmware**.
 The connected EP-133 reported OS and software **2.6.1** on 17 December 2026.
-This check reads identity and version only. The backup inspector remains offline.
+This check reads identity and version only.
+
+**Live inventory is paused.** During a separate read-only trial, the
+sampler displayed an error. The normal display returned after a restart.
+The production app excludes the FILE reader. For sample and project
+inspection, use an existing backup in **Device → Inspect .pak / .ppak**.
+See the [hardware findings and interruption record](docs/verification.md)
+and [offline workflow](docs/hardware-check.md#inventory-status).
 
 1. Try a pad before connecting. **SIM** shows the bytes the app would send.
    Simulated MIDI is silent. Assigned local samples and explicit Preview pads play on the Mac. The graphic responds to notes and velocity.
@@ -83,8 +90,9 @@ See the [archive walkthrough and limits](docs/backup-workflow.md).
 **Connect MIDI** requests ordinary Web MIDI with SysEx off. Studio notes
 only is the default. Studio master explicitly enables F8 timing clock.
 The separate firmware check requests SysEx for two fixed inquiries.
-Neither path sends Start, Stop, Continue, controller, program, sample or
-project commands.
+The production build has no live file requests, hardware writes, restore
+or sample transfer commands.
+
 **Keep the device out of record and sample modes.** Received notes can be
 recorded by an armed instrument. No software can deliver a release across
 an unplugged cable.

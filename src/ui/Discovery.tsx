@@ -71,6 +71,8 @@ export function Discovery({ studio, idle, setChecking }: Props) {
     <div>
       <h3>Check connected sampler</h3>
       <p>Reads identity and firmware over USB MIDI. Allow SysEx when prompted. No files or settings are changed.</p>
+      <p className="inventory-hold"><b>Live inventory paused.</b> A sampler displayed an error during testing.
+        Use the offline backup inspector below to explore sounds and projects.</p>
       <div className="discovery-actions">
         {progress ? <button className="control" onClick={() => active.current?.abort()}>Cancel check</button> : <>
           {blocked ? <strong>{blocked}</strong> :
