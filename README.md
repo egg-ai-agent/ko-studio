@@ -2,11 +2,11 @@
 
 KO Studio is a local-first EP-133 workstation for playing pads, hearing
 USB audio on the Mac, making drum patterns and editing short WAV files.
-The first [Phase 3 sample tools](docs/samples.md) are available while
+The [integrated kit and project workflow](docs/studio.md) is available while
 [Phase 2 physical acceptance](docs/phase2-acceptance.md) remains open.
 See the [Phase 2 report](docs/phase2-report.md) and [verification record](docs/verification.md).
 
-![KO Studio sequencer with Classic house at 126 BPM](docs/workstation.png)
+![Night shift with four assigned samples](docs/studio-3b.png)
 
 ## Run it
 
@@ -21,12 +21,12 @@ Open [KO Studio on this Mac](http://127.0.0.1:5173/) in Chrome. The dev server
 binds to loopback. Once dependencies are installed, no internet connection,
 external service or account is needed. Patterns autosave locally per browser origin.
 For a first beat without hardware, leave MIDI disconnected and press Play.
-The sequencer uses local drum synthesis. Try Academy for Week 1 exercises.
+Auto uses original preview drums when disconnected. Sample tracks play the assigned audio. Try Academy for Week 1 exercises.
 Use Library to save snapshots and export a portable JSON file.
 
 Choose **Samples** to try the original drum examples or drop in a WAV.
 Trim, fade and normalise a sound, then choose **Save copy** to keep a
-reversible edit or **Export WAV** to download a render. Opening Samples
+reversible edit, **Assign** to play it on a track or **Export WAV** to download it. Opening Samples
 stops Studio playback and disarms recording. The USB monitor stays independent.
 See the [editor walkthrough and stereo delay exercise](docs/samples.md).
 
@@ -91,6 +91,7 @@ Chrome, install Chromium with `npx playwright install chromium` and run
 
 ## Engineering notes
 
+- [Assign sounds, mix, save a kit and export a project](docs/studio.md)
 - [Sequencing and Academy](docs/sequencing.md)
 - [Samples, WAV formats and onset measurement](docs/samples.md)
 - [USB monitoring, mute and latency](docs/audio.md)

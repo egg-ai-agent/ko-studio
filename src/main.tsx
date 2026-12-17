@@ -1,5 +1,5 @@
 import { AudioStrip } from './ui/AudioStrip.tsx'
-import { Activity, memo, StrictMode, useEffect, useState, useSyncExternalStore } from 'react'
+import { Activity, memo, useCallback, StrictMode, useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MidiSession } from './midi/session.ts'
 import type { Group } from './midi/profile.ts'
@@ -12,7 +12,9 @@ import './style.css'
 
 import { Studio } from './sequencer/studio.ts'
 import { Sequencer } from './ui/Sequencer.tsx'
-import { Samples } from './ui/Samples.tsx'
+import type { Track } from './sequencer/pattern.ts'
+import { Samples, type EditTarget } from './ui/Samples.tsx'
+import './ui/mixer.css'
 
 const session = new MidiSession()
 const studio = new Studio(session)
@@ -33,13 +35,13 @@ function useMidi() {
     })
     const hide = () => { if (document.hidden) { studio.background(); studio.workspace.checkpoint() } }
     const leave = () => { studio.workspace.checkpoint(); studio.close(); session.disconnect() }
-    window.addEventListener('blur', session.releaseAll)
+    window.addEventListener('blur', studio.releaseAll)
     window.addEventListener('pagehide', leave)
     document.addEventListener('visibilitychange', hide)
     return () => {
       unsubscribe()
       cancelAnimationFrame(frame)
-      window.removeEventListener('blur', session.releaseAll)
+      window.removeEventListener('blur', studio.releaseAll)
       window.removeEventListener('pagehide', leave)
       document.removeEventListener('visibilitychange', hide)
       session.disconnect()
@@ -52,6 +54,14 @@ function App() {
   const state = useMidi()
   const [guide, setGuide] = useState(false)
   const [samples, showSamples] = useState<boolean>()
+  const [panel,setPanel]=useState('')
+  const [target,setTarget]=useState<EditTarget>()
+  const openSound=useCallback((track:Track)=>{
+    studio.leaveStudio()
+    setTarget({note:track.note,clip:track.instrument.clip,linked:track.instrument.linked})
+    showSamples(true)
+    setPanel('')
+  },[])
   const [group, setGroup] = useState<Group>('A')
   const work = studio.workspace
   const {channel, velocity, numbers} = useSyncExternalStore(work.subscribe, work.snapshot).doc.prefs
@@ -60,19 +70,23 @@ function App() {
   const setNumbers = (value:boolean) => work.edit(d=>{d.prefs.numbers=value})
 
   return <main>
-    <Connection state={state} session={session} samples={!!samples} switchView={next => {
-      if (next === !!samples) return
-      if (next) studio.stop()
-      showSamples(next)
+    <Connection state={state} session={session} page={samples?'Samples':panel} switchView={next => {
+      if (next==='Samples' && !samples) {
+        studio.leaveStudio()
+        setTarget(undefined)
+      }
+      showSamples(next==='Samples')
+      setPanel(next==='Samples' || next===panel ? '' : next)
     }} openGuide={() => {
-      session.releaseAll()
+      studio.releaseAll()
       setGuide(true)
     }}/>
     <AudioStrip/>
-    {samples !== undefined && <Samples active={samples}/>}
+    {samples !== undefined && <Samples active={samples} work={work} target={target} back={()=>showSamples(false)}/>}
+    {!samples && panel==='Device' && <Monitor history={state.history} session={session}/>}
     <Activity mode={samples ? 'hidden' : 'visible'}>
-    <Board studio={studio} routes={state.input.name+'|'+state.output.name}/>
-    <div className="pads-title"><h2>Performance pads</h2><span>Channel and velocity · MIDI out</span></div>
+    <Board panel={panel} openSound={openSound} studio={studio} routes={state.input.name+'|'+state.output.name}/>
+    <div className="pads-title"><h2>Performance pads</h2><span>Sample pads play locally · other pads follow their source</span></div>
     <section className="deck" aria-label="MIDI controls">
       <Display state={state} />
       <div className="dials">
@@ -80,7 +94,7 @@ function App() {
         <Dial label="Velocity" value={velocity} reset={100} max={127} onChange={setVelocity}/>
       </div>
     </section>
-    <PadGrid {...{ group, setGroup, channel, velocity, numbers, state, session, dialogOpen: guide }}/>
+    <PadGrid {...{ group, setGroup, channel, velocity, numbers, state, session:studio, dialogOpen: guide }}/>
     <div className="legend">
       <Icon name="keyboard" size={19}/>
       <span><b>A–D</b> Group</span><span><b>0–9 &nbsp; . &nbsp; ↵</b> Play pads</span>
@@ -89,7 +103,7 @@ function App() {
         <button aria-pressed={numbers} onClick={() => setNumbers(true)}>Numbers</button>
       </div>
     </div>
-    <Monitor history={state.history} session={session} />
+    {panel!=='Device' && <Monitor history={state.history} session={session} />}
     </Activity>
     {guide && <Guide close={() => setGuide(false)}/>}
   </main>

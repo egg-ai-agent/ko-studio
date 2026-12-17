@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react'
+import { Kits } from './Kits.tsx'
 import { pads } from '../midi/profile.ts'
 import { parseJson, type Project, type Workspace } from '../sequencer/library.ts'
 import { presets, type Pattern } from '../sequencer/pattern.ts'
@@ -22,7 +23,7 @@ export function duplicate(work: Workspace) {
   let title = base
   let n = 2
   while ([...work.snapshot().names,pattern.name].includes(title)) title = base+' '+n++
-  work.edit(d => {d.pattern.name = title})
+  work.edit(d => {d.pattern.name = title;d.id=crypto.randomUUID();d.pattern.id=crypto.randomUUID()})
 }
 
 export function LibraryPanel({studio}:{studio:Studio}) {
@@ -35,11 +36,15 @@ export function LibraryPanel({studio}:{studio:Studio}) {
     catch(e) { setMessage(e instanceof Error ? e.message : 'Storage error') }
   }
   function apply(pattern: Pattern) {
-    studio.stop()
+    studio.leaveStudio()
     work.edit(d=>{
       for (const t of pattern.tracks) {
         const original=doc.pattern.tracks.find(old=>old.voice===t.voice)
-        if (original) t.note=original.note
+        if (original) {
+          t.note=original.note
+          t.instrument=structuredClone(original.instrument)
+          t.name=original.name
+        }
       }
       // If an incomplete custom kit collides with a default pad, use a free address.
       const used=new Set<number>()
@@ -62,7 +67,7 @@ export function LibraryPanel({studio}:{studio:Studio}) {
   async function importFile(file:File) {
     if (file.size > 512000) throw Error('Project exceeds 512 KB.')
     const data:Project = parseJson(await file.text())
-    studio.stop()
+    studio.leaveStudio()
     work.replace(data)
   }
   const title = doc.pattern.name
@@ -74,7 +79,7 @@ export function LibraryPanel({studio}:{studio:Studio}) {
           void execute(()=>work.save(),'Saved “'+title+'”')
       }}>Save pattern</button>
       <button className="control" onClick={()=>{duplicate(work);setMessage('Working copy created. Save to add it to the library.')}}>Duplicate</button>
-      <button className="control" onClick={()=>{studio.stop();const d=structuredClone(doc);d.pattern.name='Untitled';d.pattern.tracks.forEach(t=>t.steps.fill(null));work.replace(d)}}>New</button>
+      <button className="control" onClick={()=>{studio.leaveStudio();const d=structuredClone(doc);d.id=crypto.randomUUID();d.pattern.id=crypto.randomUUID();d.pattern.name='Untitled';d.pattern.tracks.forEach(t=>t.steps.fill(null));work.replace(d)}}>New</button>
       <button className="control" onClick={exportJson}>Export JSON</button>
       <input hidden type="file" ref={upload} accept="application/json,.json" aria-label="Project file"
         onChange={event=>{
@@ -85,7 +90,7 @@ export function LibraryPanel({studio}:{studio:Studio}) {
       <button className="control" onClick={()=>upload.current?.click()}>Import JSON</button>
       <button className="control" onClick={()=>{
         if(confirm('Reset this workspace and undo history? Saved patterns stay in the library.')){
-          studio.stop()
+          studio.leaveStudio()
           void execute(()=>work.reset(),'Workspace reset.')
         }
       }}>Reset workspace</button>
@@ -93,7 +98,7 @@ export function LibraryPanel({studio}:{studio:Studio}) {
     <p aria-live="polite">{message || 'Edit the title above to name the working pattern. Save keeps a separate snapshot. Hardware projects are untouched.'}</p>
     {names.map(n=><div className="snapshot" key={n}>
       <strong>{n}</strong>
-      <button className="control" onClick={()=>{studio.stop();void execute(()=>work.load(n),'Loaded “'+n+'”')}}>Load</button>
+      <button className="control" onClick={()=>{studio.leaveStudio();void execute(()=>work.load(n),'Loaded “'+n+'”')}}>Load</button>
       <button className="control" onClick={()=>{
         const to=prompt('New name for this saved pattern',n)?.trim()
         if (!to || to===n)return
@@ -107,6 +112,7 @@ export function LibraryPanel({studio}:{studio:Studio}) {
         if(confirm('Delete local snapshot “'+n+'”?'))void execute(()=>work.remove(n),'Deleted snapshot.')
       }}>Delete</button>
     </div>)}
+    <Kits studio={studio}/>
     <h3>Rhythm presets</h3>
     <div className="recipes">{presets.map(p=><button key={p.name} onClick={()=>apply(p.create())}>
       <strong>{p.name} <small>{p.create().bpm} BPM</small></strong>{p.description}

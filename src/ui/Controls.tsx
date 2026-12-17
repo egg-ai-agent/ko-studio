@@ -1,6 +1,7 @@
-import { useEffect, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useSyncExternalStore, type KeyboardEvent } from 'react'
 import { banks, groups, pads, type Group, type Pad } from '../midi/profile.ts'
-import type { MidiSession, SessionState } from '../midi/session.ts'
+import type { Studio } from '../sequencer/studio.ts'
+import type { SessionState } from '../midi/session.ts'
 import { Icon } from './Icon.tsx'
 
 interface DialProps {
@@ -54,7 +55,7 @@ export function Dial({ label, value, max, reset, onChange }: DialProps) {
 interface PadProps {
   group: Group
   setGroup: (group: Group) => void
-  session: MidiSession
+  session: Studio
   state: SessionState
   channel: number
   velocity: number
@@ -63,6 +64,8 @@ interface PadProps {
 }
 
 export function PadGrid({ group, setGroup, session, state, channel, velocity, numbers, dialogOpen }: PadProps) {
+  const live=useSyncExternalStore(session.subscribe,session.snapshot)
+  const rows=session.workspace.doc.pattern.tracks
   useEffect(() => {
     function down(event: globalThis.KeyboardEvent) {
       if (event.key === 'Escape') session.releaseAll()
@@ -89,11 +92,13 @@ export function PadGrid({ group, setGroup, session, state, channel, velocity, nu
   function renderPad(pad: Pad) {
     const { note, key, pitch, group: bank } = pad
     const name = bank + ' ' + key + ' · ' + pitch + ' · MIDI ' + note
-    const held = state.pressed.has(note) || state.incoming.has(note)
+    const row=rows.find(t=>t.note===note)
+    const sound=row?.instrument.source==='sample'?row.instrument.clip?.name:row?.instrument.source==='preview'?row.voice:undefined
+    const held = live.pressed.has(note) || state.pressed.has(note) || state.incoming.has(note)
     const press = (source: string) => session.press(source, note, channel, velocity)
     const focused = 'focused-' + note
     return <button type="button" key={note} className={'pad' + (held ? ' held' : '')}
-      title={name} aria-label={name} data-note={note}
+      title={sound?name+' · '+sound:name} aria-label={name} data-note={note}
       onContextMenu={event => event.preventDefault()}
       onPointerDown={event => {
         if (event.button !== 0) return
@@ -121,7 +126,7 @@ export function PadGrid({ group, setGroup, session, state, channel, velocity, nu
         }
       }}>
       <span>{key === 'Enter' ? <Icon name="enter" size={22}/> : key === '.' ? '●' : key}</span>
-      <small>{numbers ? note : pitch}</small>
+      <small>{sound ?? (numbers ? note : pitch)}</small>
     </button>
   }
 

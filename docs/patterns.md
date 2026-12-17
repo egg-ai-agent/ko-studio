@@ -1,4 +1,37 @@
-# Pattern storage · format 1
+# Projects, kits and portable backups · format 2
+
+Version 1 remains readable. On a successful local read its validated rows
+receive stable IDs and Auto routing in the same transaction. A malformed
+record is retained for recovery. JSON import migrates in memory. The recovery
+key keeps its original suffix so interrupted upgrades can still recover.
+
+Version 2 adds project and pattern IDs, a probability seed and optional
+kit origin ID. Each track has an ID and instrument. The instrument includes
+an ID, source (auto, midi, sample or preview), optional sound reference,
+link flag, dB level, pan, semitone offset, attack and release in ms, group
+and gate mode. A sound reference carries lineage ID, name, SHA-256 of source
+bytes, edit and a revision digest covering the source, DSP version and edit.
+Track labels stay independent. Mixer state lives on the instrument. Mute,
+solo and the 64 steps belong to the track.
+
+Database ko-studio-instruments stores assets by digest and named version 1
+kit templates. A kit has up to 48 named slots without note events. Loading
+instantiates each matching slot by pad address, keeping all existing events.
+The clips store accepts legacy embedded v1 WAVs and new v2 references.
+Multiple edits can share one original. Shelf deletion cannot break a project.
+Unreferenced originals are retained for undo and offline snapshots. The site
+storage estimate in Library includes other data. Quota failures are reported.
+There is no automated garbage collection yet.
+
+Portable project and kit files consist of a little-endian 32-bit manifest
+length, UTF-8 JSON (format KO1, kind, value, sizes) and unique originals in
+first-use order. Maximum 128 MiB total and 512,000 manifest bytes. Bounds,
+schema, WAVs, revisions and digests are checked before the asset transaction.
+These checks detect corruption, without authenticating the sender. Keep
+bundles private as they include original metadata and trimmed-away audio.
+[Studio guide](studio.md) covers missing assets and recovery.
+
+## Original format 1 and shared behaviour
 
 The working pattern autosaves in this browser under the current **origin**
 (scheme, hostname and port). Use one tab for editing. For example,
@@ -12,10 +45,9 @@ the working copy evolves. Load opens a snapshot. Rename changes a snapshot's
 key. Duplicate gives the working copy a fresh title. Save it to keep both
 snapshots. New clears a copy of the current kit. Delete asks for confirmation.
 Reset workspace restores Classic house and clears undo history while keeping
-named snapshots. Loading or importing is undoable. Use Export JSON as an
-independent backup.
+named snapshots. Loading or importing is undoable. Use Export project for a full backup with audio. JSON contains references only.
 
-## Schema
+## Legacy schema
 
 The app exports one JSON object with exactly three keys. The validator in
 [src/sequencer/library.ts](../src/sequencer/library.ts) is authoritative.

@@ -1,4 +1,8 @@
 import { Activity, memo, useEffect, useRef, useState } from 'react'
+import { saveRevision, loadRevision, type Revision } from '../samples/assets.ts'
+import { assign, updateLinked } from '../sequencer/kits.ts'
+import type { Workspace } from '../sequencer/library.ts'
+import { pads, byNote } from '../midi/profile.ts'
 import { example, examples } from '../samples/examples.ts'
 import { original, sameEdit, type Edit } from '../samples/edit.ts'
 import { maxBytes, readWave } from '../samples/wave.ts'
@@ -7,13 +11,20 @@ import { SampleEditor } from './SampleEditor.tsx'
 import { Icon } from './Icon.tsx'
 import './samples.css'
 
-type Clip = Awaited<ReturnType<typeof shelf.load>>
+type Clip = Omit<Awaited<ReturnType<typeof shelf.load>>,'ref'> & {ref?:Revision}
 function openFile(name:string,file:ArrayBuffer):Clip {
   const sound = readWave(file)
-  return {name,file,sound,edit:original(sound)}
+  return {name,file,sound,edit:original(sound),ref:undefined}
 }
 
-export const Samples = memo(function Samples({active}:{active:boolean}) {
+export interface EditTarget {note:number,clip:Revision|null,linked:boolean}
+interface Props {active:boolean,work:Workspace,target?:EditTarget,back:()=>void}
+
+export const Samples = memo(function Samples({active,work,target,back}:Props) {
+  const [note,setNote]=useState(39)
+  const [linked,link]=useState(false)
+  const lastTarget=useRef<EditTarget>(undefined)
+  const [soundId,identify]=useState<string>(()=>crypto.randomUUID())
   const [clip,setClip] = useState(()=>openFile(examples[0],example(examples[0])))
   const [title,setTitle] = useState(clip.name)
   const [names,list] = useState<string[]>([])
@@ -23,7 +34,7 @@ export const Samples = memo(function Samples({active}:{active:boolean}) {
   const [drag,highlight] = useState(false)
   const [saved,setSaved] = useState(clip.edit)
   const [edit,setEdit] = useState(clip.edit)
-  const [origin,setOrigin] = useState<'example'|'file'|'saved'>('example')
+  const [origin,setOrigin] = useState<'example'|'file'|'saved'|'track'>('example')
   const [savedName,setSavedName] = useState('')
   const [serial,reset] = useState(0)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -43,6 +54,14 @@ export const Samples = memo(function Samples({active}:{active:boolean}) {
     catch { warn('Local storage unavailable. You can still edit and export WAV files.') }
   }
   useEffect(()=>{ if (active) void refresh() },[active])
+  useEffect(()=>{
+    if(!active || !target || lastTarget.current===target) return
+    lastTarget.current=target
+    setNote(target.note)
+    link(target.linked)
+    const ref=target.clip
+    if(ref) load('track',()=>loadRevision(ref))
+  },[active,target])
   async function perform(action:()=>Promise<void>) {
     if (busy) return
     setBusy(true)
@@ -61,6 +80,8 @@ export const Samples = memo(function Samples({active}:{active:boolean}) {
       const next = await get()
       if (dirty && !confirm('Discard the current unsaved sample edits?')) return
       setClip(next)
+      identify(next.ref?.soundId??crypto.randomUUID())
+      if(source!=='track') link(false)
       setTitle(next.name)
       setEdit(next.edit)
       setSaved(next.edit)
@@ -79,11 +100,28 @@ export const Samples = memo(function Samples({active}:{active:boolean}) {
   function save(current:Edit) {
     const name = title.trim()
     void perform(async()=>{
-      await shelf.save(name,clip.file,current)
+      await shelf.save(name,clip.file,current,soundId)
       setSaved(current)
       setSavedName(name)
       report('Saved “'+name+'” in this browser.')
       await refresh()
+    })
+  }
+  const rows=work.doc.pattern.tracks
+  const shared=rows.filter(t=>t.instrument.linked && t.instrument.clip?.soundId===soundId)
+  function commit(all:boolean) {
+    const pad=byNote.get(note)!
+    void perform(async()=>{
+      const ref=await saveRevision(title.trim(),clip.file,edit,soundId)
+      if(!work.snapshot().ready) throw Error('Wait for the project to finish loading.')
+      work.edit(doc=>{
+        if(all) updateLinked(doc,ref)
+        else assign(doc,note,ref,linked)
+      })
+      setSaved(edit)
+      if(dirty) setSavedName('')
+      report(all ? 'Updated '+shared.length+' linked pads.' :
+        'Assigned '+ref.name+' to '+pad.group+pad.key+' · '+(linked?'linked':'pinned'))
     })
   }
   return <Activity mode={active ? 'visible' : 'hidden'}>
@@ -126,6 +164,16 @@ export const Samples = memo(function Samples({active}:{active:boolean}) {
     <div className="sample-bench" inert={busy}>
       {error && <p role="alert">{error}</p>}
       {message && <p className="saved-message" aria-live="polite">{message}</p>}
+      <div className="assign-strip">
+        <label>Destination <select aria-label="Assign to pad" value={note} onChange={e=>setNote(Number(e.target.value))}>
+          {pads.map(p=><option value={p.note} key={p.note}>{p.group}{p.key} · {rows.find(t=>t.note===p.note)?.name??'New track'}</option>)}
+        </select></label>
+        <label title="Update together only when you choose Update linked">
+          <input type="checkbox" checked={linked} onChange={e=>link(e.target.checked)}/> Link revisions</label>
+        <button className="control dark" disabled={!title.trim()||busy} onClick={()=>commit(false)}>Assign</button>
+        {!!shared.length && <button className="control" onClick={()=>commit(true)}>Update linked ({shared.length})</button>}
+        <button className="control" onClick={back}>Back to Studio</button>
+      </div>
       <SampleEditor key={serial} sound={clip.sound} name={title.trim()} edit={edit}
         onChange={next=>{report('');warn('');setEdit(next)}} exercise={exercise}>
         <input value={title} maxLength={64} aria-label="Sample name" onChange={e=>setTitle(e.target.value)}/>

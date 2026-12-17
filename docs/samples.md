@@ -57,8 +57,8 @@ the tab. Undo history, loop mode, zoom and onset markers are temporary.
 Bypass affects listening only. Switch off Measure to export. Keep the original
 file and an independent backup. Clearing site data or changing profile, host
 or port can remove access to saved copies. A pattern JSON export excludes
-samples. The editor has no pad assignment, sampler file transfer or project
-write path. Local format support says nothing about hardware compatibility.
+samples. Use [Assign](studio.md) to bind a revision to a software pad. No hardware
+sample or project operations are involved. Local format support says nothing about hardware compatibility.
 
 ## Measure the difference between two onsets
 

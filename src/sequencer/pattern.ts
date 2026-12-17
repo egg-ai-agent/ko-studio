@@ -1,3 +1,4 @@
+import { instrument, type Instrument } from './instrument.ts'
 import { byNote } from '../midi/profile.ts'
 import { stepsPerBar } from './timing.ts'
 
@@ -5,6 +6,8 @@ export interface Hit { velocity: number, probability: number, duration: number }
 export type Voice = 'Kick' | 'Clap' | 'Open hat' | 'Closed hat' | 'Perc' | 'Tom'
 export const voices: Voice[] = ['Kick','Clap','Open hat','Closed hat','Perc','Tom']
 export interface Track {
+  id:string
+  instrument:Instrument
   name: string
   voice: Voice
   note: number
@@ -13,6 +16,7 @@ export interface Track {
   steps: (Hit | null)[]
 }
 export interface Pattern {
+  id:string
   name: string
   bpm: number
   swing: number
@@ -23,7 +27,7 @@ export const lengthOf = (p: Pattern) => p.bars * stepsPerBar
 export const hit = (velocity = 100): Hit => ({ velocity, probability: 100, duration: 60 })
 
 export function track(note: number, voice: Voice, positions: number[] = [], velocity = 100): Track {
-  return { note, voice, name: voice, mute: false, solo: false,
+  return { id:crypto.randomUUID(), instrument:instrument(), note, voice, name: voice, mute: false, solo: false,
     steps: Array.from({length:64}, (_,i) => positions.includes(i+1) ? hit(velocity) : null) }
 }
 
@@ -76,6 +80,6 @@ const recipes: Recipe[] = [
   ['Hard techno',148,50,[[1,5,9,13,16],back,off,[2,4,6,8,10,12,14,16],[5,8,13,15],[3,7,11,15]],'Extra kick pickup, layered backbeats and a fast offbeat pulse.'],
 ]
 export const presets = recipes.map(([name,bpm,swing,parts,description]) => ({ name, description, create(): Pattern {
-  return { name, bpm, swing, bars: 1, tracks: voices.map((voice,i) =>
+  return { id:crypto.randomUUID(), name, bpm, swing, bars: 1, tracks: voices.map((voice,i) =>
     track(39 + i, voice, parts[i], [110,100,83,62,72,80][i])) }
 }}))

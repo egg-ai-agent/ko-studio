@@ -6,3 +6,20 @@ playwright-report/
 .DS_Store
 *.log
 .env*
+
+# Local recordings and sampler archives
+*.wav
+*.aif
+*.aiff
+*.flac
+*.mp3
+*.m4a
+*.tar
+*.tar.gz
+*.tgz
+*.zip
+*.syx
+*.ko.json
+*.kokit
+*.kostudio
+private/

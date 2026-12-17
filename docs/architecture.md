@@ -4,7 +4,7 @@ KO Studio runs as a single local browser application. Vite serves the app on
 loopback during development. The production build is static. React is the
 control surface. A TypeScript MIDI session owns MIDI I/O. A separate monitor
 manages browser audio permissions and routes. The sample editor stores
-audio locally only on Save copy. The live monitor never records. There is
+audio locally on explicit assignment, bundle import or Save copy. The live monitor never records. There is
 no backend, cloud account or telemetry.
 
 ## Boundaries
@@ -111,9 +111,23 @@ stay outside this switch. The sample editor has no reference to MIDI.
   Playback uses the system output with its own gain. Export runs locally
   from the rendered PCM and omits audition gain.
 - `shelf.ts` uses database `ko-studio-samples`, store `clips`, version 1.
-  The name keys a snapshot of the source WAV and its edit values. Reads
+  The name keys an edit and immutable source reference. Legacy snapshots embed the WAV. Reads
   revalidate both. An atomic add prevents overwriting another saved copy.
   See the [user guide](samples.md) and [ADR 006](decisions.md).
+
+## Shared playback
+
+Studio resolves each event to a single output via instrument.ts. The original
+transport owns note time. Instruments converts each deadline to context time.
+An immutable revision cache preloads decoded buffers and thumbnail extrema
+on workspace changes, dropping entries when no tracks reference them.
+No IndexedDB work occurs inside a scheduled hit. Preview buffers are prepared
+before playback. The metronome and monitor remain independent.
+
+The live and offline paths share VoiceBus. Each local hit gets a source,
+amplitude ramp and stereo panner. Rate tuning affects duration. A .45 master
+gain leaves mix headroom. The local analyser reads a downmix, so the offline
+per-channel peak check is authoritative for export. See [timing](timing.md).
 
 ## Dependency choices
 

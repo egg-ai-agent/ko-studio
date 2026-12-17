@@ -1,5 +1,7 @@
 # Playing the step sequencer
 
+See [Studio](studio.md) for the current source selector, mixer, controller input and kit workflow.
+
 ## Start with one bar
 
 1. Without connecting MIDI, press **Play** on Classic house. The sequencer
@@ -21,9 +23,10 @@
 
 ## Map a kit
 
-With recording and sampling off, exit Keys mode and connect MIDI. When an
-output opens, Studio switches from local drum previews to MIDI notes. With
-no output, the performance pads still log silent SIM messages. To listen on
+With recording and sampling off, exit Keys mode and connect MIDI. For Auto rows, opening an
+output switches from local drum previews to MIDI notes. Explicit Sample and
+Preview rows stay local. With
+no output, unassigned and Auto pads still log silent SIM messages. To listen on
 the Mac, use the [USB monitor](audio.md) separately.
 
 Play one physical pad. Note the group and key in the MIDI monitor, then

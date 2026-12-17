@@ -5,13 +5,14 @@ import type { Quantise } from '../sequencer/library.ts'
 import type { Studio } from '../sequencer/studio.ts'
 import type { Sync } from '../sequencer/timing.ts'
 import { Academy, LabelEdit, LibraryPanel } from './Library.tsx'
+import { Mixer, RenderPanel, SourceBadge } from './Mixer.tsx'
 import { Icon } from './Icon.tsx'
 import './sequencer.css'
 
 const count = Array.from({length:16},(_,i)=>i)
 const num = (n:number) => String(n).padStart(2,'0')
 const modes = {
-  notes:'100 · Clock off. Studio plays notes only. Stop hardware playback and recording.',
+  notes:'100 · No clock. Auto uses MIDI when connected. Sample plays on the Mac.',
   master:'101 · Clock in. Sends 24 pulses per beat without transport commands. Manually starting a hardware pattern layers its notes. Disable thru (130). Hardware sync unverified.',
   follow:'102 · Clock out. Disable thru (130). Press Studio Play first, then start the hardware on an empty pattern to avoid doubling. First clock = bar 1. Hardware sync unverified.',
 }
@@ -91,14 +92,18 @@ function TransportRow({studio,grid,bar,follow,setBar}:Parameters<typeof Position
       <button className="control panic" title="Stop and release notes · Esc" onClick={studio.panic}>Panic</button>
     </div>
     <div className="routing-line">
-      <strong>{studio.midi.hasOutput?'MIDI · CH '+num(prefs.channel):'Local drum preview'}</strong>
+      <strong>{studio.midi.hasOutput?'MIDI · CH '+num(prefs.channel):'MIDI out off'}</strong>
       <select aria-label="Clock source" value={state.sync} onChange={e=>studio.sync(e.target.value as Sync)}>
         <option value="notes">Studio notes only</option>
         <option value="master">Studio master</option>
         <option value="follow">Hardware master</option>
       </select>
+      <button className="control" disabled={!studio.midi.hasInput} aria-pressed={state.controller}
+        onClick={studio.toggleController}>Pad input</button>
       <span>{modes[state.sync]}</span>
     </div>
+    {state.controller && <p className="notice">Controller on · incoming pads trigger Sample and Preview tracks locally.
+      Stop USB monitoring and lower the sampler speaker to avoid doubling. No sounds are loaded on the K.O. II.</p>}
     {(state.message||state.armed) && <p className="notice" aria-live="polite">
       {state.message || 'Recording armed · incoming pad attacks write to this software pattern during playback.'}
     </p>}
@@ -131,12 +136,12 @@ function PlaybackReport({studio, running}:{studio:Studio,running:boolean}) {
   </details>
 }
 
-export function Sequencer({studio}:{studio:Studio,routes:string}) {
+export function Sequencer({studio,panel,openSound}:{studio:Studio,routes:string,panel:string,openSound:(t:Track)=>void}) {
   const work=studio.workspace
   const ws=useSyncExternalStore(work.subscribe,work.snapshot)
   const state=useSyncExternalStore(studio.subscribe,studio.snapshot)
   const {pattern:p,prefs}=ws.doc
-  const [panel,panelTo]=useState('')
+  const [rendering,toggleRender]=useState(false)
   const [page,setBar]=useState(0)
   const bar=Math.min(page,p.bars-1)
   const [follow,setFollow]=useState(true)
@@ -194,11 +199,13 @@ export function Sequencer({studio}:{studio:Studio,routes:string}) {
   function add(){
     const pad=pads.find(item=>!p.tracks.some(t=>t.note===item.note))
     if(!pad)return
+    if(state.running) studio.stop()
     work.edit(d=>{
       const t=track(pad.note,'Perc')
       t.name=pad.group+' '+pad.key
       d.pattern.tracks.push(t)
     })
+    select([p.tracks.length,bar*16])
   }
   function swap(r:number,note:number){
     work.edit(d=>{
@@ -226,26 +233,31 @@ export function Sequencer({studio}:{studio:Studio,routes:string}) {
           work.edit(d=>d.pattern.tracks.forEach(t=>t.steps.fill(null)))
         }
       }}>Reset steps</button>
-      {['Library','Academy'].map(label=><button key={label} className="control"
-        aria-pressed={panel===label} onClick={()=>panelTo(panel===label?'':label)}>{label}</button>)}
+      <button className="control" aria-pressed={rendering} onClick={()=>toggleRender(!rendering)}>Render</button>
     </div>
+    {rendering && <RenderPanel studio={studio}/>}
     {ws.error && <p role="alert">{ws.error}</p>}
     {panel==='Library'&&<LibraryPanel studio={studio}/>}
     {panel==='Academy'&&<Academy studio={studio} goToFirst={first}/>}
+    {p.tracks[row] && <Mixer key={p.tracks[row].id} studio={studio} track={p.tracks[row]} openSound={openSound}/>}
     {p.bars>1 && <div className="page-tabs">
       {Array.from({length:p.bars},(_,n)=><button className="control" key={n}
         aria-pressed={bar===n} onClick={()=>chooseBar(n)}>Bar {n+1}</button>)}
       <button className="control" aria-pressed={follow} onClick={()=>setFollow(!follow)}>Follow playhead</button>
     </div>}
     <div className="scroll-grid" ref={grid}>
-      <div className="step-row ruler"><div className="track-label">Track · pad <span>4/4　1/16</span></div>
+      <div className="step-row ruler"><div className="track-label">Track / source · pad <span>4/4　1/16</span></div>
         {count.map(i=><b key={i} data-step={bar*16+i}>{num(bar*16+i+1)}</b>)}
       </div>
       {p.tracks.map((t,r)=><div key={r} className={'step-row'+(t.mute||!t.solo&&p.tracks.some(other=>other.solo)?' muted':'')}>
         <div className="track-label">
           <button className="audition" aria-label={'Audition track '+(r+1)} title={'Audition '+t.name}
-            onClick={()=>void studio.audition(t)}><Icon name="play" size={12}/></button>
+            onClick={()=>{select([r,bar*16]);void studio.audition(t)}}><Icon name="play" size={12}/></button>
+          <div className="channel-name">
           <LabelEdit label={'Track '+(r+1)+' name'} value={t.name} commit={name=>modifyTrack(r,t=>{t.name=name})}/>
+          <button className="source-badge" aria-label={'Mix track '+(r+1)} aria-pressed={row===r}
+            onClick={()=>select([r,bar*16])}><SourceBadge studio={studio} t={t}/></button>
+          </div>
           <select aria-label={'Pad for track '+(r+1)} title="Standard pad · choosing a used pad swaps assignments"
             value={t.note} onChange={e=>swap(r,Number(e.target.value))}>
             {pads.map(pad=><option value={pad.note} key={pad.note}>{pad.group}{pad.key==='Enter'?'↵':pad.key} ·{pad.note}</option>)}
@@ -289,9 +301,9 @@ export function Sequencer({studio}:{studio:Studio,routes:string}) {
           <label>Chance <Numeric label="Step probability" min={0} max={100} value={selectedHit.probability} change={n=>detail('probability',n)}/>%</label>
           <label>Gate <Numeric label="Step duration" min={5} max={95} value={selectedHit.duration} change={n=>detail('duration',n)}/>%</label>
         </>:<span>Empty step · Shift-click a hit to edit it</span>}
-        <label>Preview <select aria-label="Preview voice" value={p.tracks[row].voice} onChange={e=>
+        {['preview','auto'].includes(p.tracks[row].instrument.source) && <label>Preview <select aria-label="Preview voice" value={p.tracks[row].voice} onChange={e=>
           modifyTrack(row,t=>{t.voice=e.target.value as Track['voice']})}>
-          {voices.map(v=><option key={v}>{v}</option>)}</select></label>
+          {voices.map(v=><option key={v}>{v}</option>)}</select></label>}
         <button className="control" disabled={p.tracks.length===1} onClick={()=>{
           if(confirm('Remove this Studio track?')){
             work.edit(d=>d.pattern.tracks.splice(row,1))
@@ -300,6 +312,6 @@ export function Sequencer({studio}:{studio:Studio,routes:string}) {
         }}>Remove track</button></>}
     </div>
     <PlaybackReport studio={studio} running={state.running}/>
-    <p className="board-help">Drag to paint · Shift-click to edit · M mute · S solo · Pad names are manual. Selecting an occupied address swaps pads.</p>
+    <p className="board-help">Drag to paint · Shift-click to edit · M mute · S solo · Click a source to mix. Track names are manual. Selecting an occupied address swaps pads.</p>
   </section>
 }

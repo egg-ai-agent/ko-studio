@@ -18,9 +18,13 @@ export function sameEdit(a:Edit,b:Edit) {
 }
 
 export function validateEdit(sound:Sound, edit:Edit) {
+  validateBounds(sound.channels[0].length,edit)
+}
+
+export function validateBounds(frames:number,edit:Edit) {
   const {start,end,fadeIn,fadeOut,gain} = edit
   if (Object.keys(edit).length !== 5 || ![start,end,fadeIn,fadeOut].every(Number.isInteger) ||
-      start < 0 || end > sound.channels[0].length || end <= start ||
+      start < 0 || end > frames || end <= start ||
       Math.min(fadeIn,fadeOut) < 0 || fadeIn+fadeOut >= end-start ||
       !Number.isFinite(gain) || gain < -60 || gain > 60)
     throw Error('Invalid sample edit.')

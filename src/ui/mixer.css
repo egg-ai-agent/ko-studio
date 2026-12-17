@@ -1,0 +1,64 @@
+header .model {display:none}
+nav.workspace button {padding-inline:11px}
+.channel-strip {
+  background:linear-gradient(145deg,#eae9e2,#e1e0d9);padding:12px 15px 14px;border:1px solid #c8c8be;
+  border-radius:10px;margin:0 0 16px;box-shadow:inset 0 1px 2px #0000000a,0 1px 1px white;
+}
+.channel-head,.strip-dials,.assign-strip {display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.channel-head strong {font-size:15px;overflow-wrap:anywhere;letter-spacing:-.3px}
+.channel-head span,.channel-strip p,.kit-library span,.assign-strip {color:#555650;font-size:12px;overflow-wrap:anywhere}
+.channel-head select,.assign-strip select,.kit-library input,.drawer input[type=number] {
+  min-width:0;max-width:230px;color:#33352f;background:#faf9f3;border:1px solid #c7c7be;
+  padding:7px;border-radius:5px;font-size:13px
+}
+.strip-dials,.channel-strip p {margin-top:12px}
+.strip-dials {gap:clamp(10px,1.6vw,23px)}
+.strip-dials label {font:600 11px var(--mono);display:grid;grid-template-columns:auto auto;flex:1;min-width:86px;gap:6px;color:#62645b}
+.strip-dials b {text-align:right;color:#343530}
+.strip-dials input {grid-column:1/-1;width:100%;height:13px}
+.mix-level {margin-left:auto;font:600 10px var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.mix-level div {width:105px;height:11px;background:#33352f;padding:3px;border-radius:3px;position:relative}
+.mix-level div::before {content:'';display:block;height:100%;background:linear-gradient(90deg,#87d193 70%,#ffcb70 88%,#ff622b);clip-path:inset(0 calc(100% - var(--mix-peak,0%)) 0 0)}
+.mix-level .overload::after {content:'';background:#ff5718;position:absolute;inset:2px 2px 2px auto;width:6px}
+.channel-name {flex:1;min-width:0}
+.channel-name input {width:100%;padding:0 3px;font-size:13px}
+.track-label .source-badge {display:flex;align-items:center;justify-content:flex-start;text-align:left;width:100%;background:none;color:var(--dim);font:500 10px var(--mono);height:19px;gap:3px;padding:0 3px}
+.track-label .source-badge[aria-pressed=true] {color:#9c320c;background:#ffdbbd}
+.source-badge span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.source-badge svg {color:#bb421b}
+.track-label .audition {flex-shrink:0}
+.step-row {grid-template-columns:285px repeat(16,minmax(0,1fr));min-width:875px}
+.pad small {max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.assign-strip {margin-bottom:14px;gap:9px}
+.assign-strip label {display:flex;align-items:center;gap:6px}
+.assign-strip button:last-child {margin-left:auto}
+.assign-strip input {accent-color:#dc511e}
+.kit-library {border-top:1px solid #c6c6be;margin-top:16px;padding-top:16px}
+.kit-library .snapshot {margin-top:9px}
+.kit-library .bundle {cursor:pointer;position:relative}
+.bundle input {position:absolute;width:100%;height:100%;opacity:0;cursor:pointer}
+.bundle:focus-within {outline:2px solid #b23f12}
+@media(max-width:1070px){
+ header {flex-wrap:wrap;gap:10px;padding:14px 0}
+ header .workspace {order:5;width:100%}
+ header .workspace button {flex:1}
+}
+@media(max-width:860px){
+ .step-row {grid-template-columns:235px repeat(16,minmax(0,1fr))}
+ .strip-dials label {flex-basis:25%}
+ .channel-head span {order:5;flex-basis:100%}
+ .source-badge svg {display:none}
+}
+@media(max-width:660px){
+ .step-row {grid-template-columns:134px repeat(16,minmax(0,1fr));min-width:720px}
+ .channel-name {flex-basis:80px}
+ .step {height:66px}
+ .channel-strip {padding:9px}
+ .channel-head strong {flex-basis:100%}
+ .strip-dials label {min-width:72px;font-size:10px}
+ .mix-level {margin-left:0}
+ header nav.workspace {flex-wrap:wrap}
+ nav.workspace button {padding-inline:6px;font-size:12px}
+ .assign-strip select {max-width:175px}
+ .assign-strip button:last-child {margin-left:0}
+}

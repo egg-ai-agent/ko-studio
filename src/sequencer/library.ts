@@ -1,14 +1,19 @@
+import { instrument, validateInstrument } from './instrument.ts'
+import { validId } from '../samples/assets.ts'
 import { byNote } from '../midi/profile.ts'
 import { presets, voices, type Pattern } from './pattern.ts'
 
 export type Quantise = 1 | 2 | 4
 export interface Project {
-  version: 1
+  version: 2
+  id:string
+  seed:number
+  kitId:string|null
   pattern: Pattern
   prefs: { channel: number, velocity: number, quantise: Quantise, numbers: boolean }
 }
 export function initial(): Project {
-  return { version: 1, pattern: presets[0].create(), prefs: { channel:1, velocity:100, quantise:1, numbers:false } }
+  return { version: 2, id:crypto.randomUUID(), seed:133, kitId:null, pattern: presets[0].create(), prefs: { channel:1, velocity:100, quantise:1, numbers:false } }
 }
 
 function integer(n: unknown, min: number, max: number) {
@@ -21,21 +26,37 @@ function exact(obj: unknown, keys: string) {
 }
 
 export function validate(raw: unknown): Project {
-  const doc = raw as Project
-  if (doc?.version !== 1) throw Error('Unsupported project version. Expected version 1.')
+  let doc = raw as Project
+  if ((raw as {version?:unknown})?.version===1) {
+    if (!exact(doc,'pattern prefs version') || !exact(doc.pattern,'bars bpm name swing tracks') ||
+      !Array.isArray(doc.pattern.tracks) || doc.pattern.tracks.length>48 ||
+      doc.pattern.tracks.some(t=>!exact(t,'mute name note solo steps voice'))) throw Error('Invalid legacy project.')
+    doc = structuredClone(doc)
+    Object.assign(doc,{version:2,id:crypto.randomUUID(),seed:133,kitId:null})
+    doc.pattern.id=crypto.randomUUID()
+    for (const row of doc.pattern.tracks) Object.assign(row,{id:crypto.randomUUID(),instrument:instrument()})
+  }
+  if (doc?.version !== 2) throw Error('Unsupported project version. Expected version 1 or 2.')
   const { pattern: p, prefs } = doc
-  if (!exact(doc,'pattern prefs version') || !exact(prefs,'channel numbers quantise velocity') ||
+  if (!exact(doc,'id kitId pattern prefs seed version') || !validId(doc.id) || !validId(p?.id) ||
+      !integer(doc.seed,0,2147483647) || (doc.kitId!==null && !validId(doc.kitId)) || !exact(prefs,'channel numbers quantise velocity') ||
       !integer(prefs.channel,1,16) || !integer(prefs.velocity,1,127) ||
       ![1,2,4].includes(prefs.quantise) || typeof prefs.numbers !== 'boolean' ||
-      !exact(p,'bars bpm name swing tracks') || !name(p.name) || !integer(p.bpm,40,240) ||
+      !exact(p,'bars bpm id name swing tracks') || !name(p.name) || !integer(p.bpm,40,240) ||
       !integer(p.swing,50,70) || ![1,2,4].includes(p.bars) ||
       !Array.isArray(p.tracks) || !integer(p.tracks.length,1,48)) throw Error('Invalid pattern or preferences.')
   const assigned = new Set<number>()
+  const ids = new Set<string>()
   for (const t of p.tracks) {
-    if (!exact(t,'mute name note solo steps voice') || !name(t.name) || !voices.includes(t.voice) ||
+    if (!exact(t,'id instrument mute name note solo steps voice') || !validId(t.id) || !name(t.name) || !voices.includes(t.voice) ||
       typeof t.mute !== 'boolean' || typeof t.solo !== 'boolean' || !byNote.has(t.note) ||
       assigned.has(t.note) || !Array.isArray(t.steps) || t.steps.length !== 64)
       throw Error('Expected unique pad addresses, track labels and 64 slots per track.')
+    validateInstrument(t.instrument)
+    for (const id of [t.id,t.instrument.id]) {
+      if (ids.has(id)) throw Error('Duplicate track or instrument ID.')
+      ids.add(id)
+    }
     assigned.add(t.note)
     for (const h of t.steps) {
       if (h !== null && (!exact(h,'duration probability velocity') || !integer(h.velocity,1,127) ||
@@ -75,9 +96,21 @@ export class Library {
   }
 
   async read(title?: string) {
-    const raw = await this.transaction('readonly', s => s.get(title ? 'saved/' + title : 'workspace'))
+    const key=title ? 'saved/'+title : 'workspace'
+    let migrated:Project|undefined
+    const raw=await this.transaction('readwrite',s=>{
+      const request=s.get(key)
+      request.onsuccess=()=>{
+        if(request.result?.version!==1) return
+        try {
+          migrated=validate(request.result)
+          s.put(migrated,key)
+        } catch { /* Leave malformed data intact for the recovery flow below. */ }
+      }
+      return request
+    })
     if (raw === undefined && !title) return initial()
-    return validate(raw)
+    return migrated ?? validate(raw)
   }
 
   put(doc: Project, named = false, previous?: string) {

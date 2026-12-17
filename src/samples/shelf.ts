@@ -1,4 +1,5 @@
 import { validateEdit, type Edit } from './edit.ts'
+import { digest, describe, storeFiles, loadRevision, type Revision } from './assets.ts'
 import { readWave } from './wave.ts'
 
 interface Entry {
@@ -31,18 +32,25 @@ export const shelf = {
     return keys.filter((k): k is string => typeof k === 'string')
   },
   async load(name:string) {
-    const entry:Entry = await transaction('readonly',store=>store.get(name))
+    const entry:Entry | {version:2,ref:Revision} = await transaction('readonly',store=>store.get(name))
+    if (entry?.version===2) return loadRevision(entry.ref)
     if (entry?.version !== 1 || !(entry.file instanceof ArrayBuffer) || !entry.edit)
       throw Error('Missing or incompatible sample.')
     const sound = readWave(entry.file)
     validateEdit(sound,entry.edit)
-    return {name,sound,file:entry.file,edit:entry.edit}
+    // Stable lineage for legacy named snapshots without rewriting their bytes.
+    const id=await digest(new TextEncoder().encode('legacy/'+name+'/'+await digest(entry.file)).buffer)
+    const ref=await describe(name,entry.file,entry.edit,id.slice(0,36))
+    return {name,sound,file:entry.file,edit:entry.edit,ref}
   },
-  async save(name:string, file:ArrayBuffer, edit:Edit) {
+  async save(name:string, file:ArrayBuffer, edit:Edit,soundId?:string) {
     if (!name.trim() || name.length > 64) throw Error('Enter a name up to 64 characters.')
-    const entry:Entry = {version:1,file,edit}
+    const ref=await describe(name,file,edit,soundId)
+    await storeFiles(new Map([[ref.asset,file]]))
+    const entry={version:2,ref}
     // A snapshot is append-only even when another tab saves the same name.
     await transaction('readwrite',store=>store.add(entry,name))
+    return ref
   },
   remove(name:string) {
     return transaction('readwrite',store=>store.delete(name))

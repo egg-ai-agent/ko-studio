@@ -1,5 +1,30 @@
 # Verification record
 
+## Phase 3B · 17 December 2026
+
+The first integrated suite passed 42 Node and 27 isolated Chrome checks,
+strict TypeScript and a production build. [Night shift](studio.md) used four
+original WAVs, a kick fade, 126 BPM, swing, a percussive pickup, individual
+pan, tuning and level. Play scheduled all twelve local hits. The project
+and kit survived export, a browser reload and import into a fresh profile.
+The stereo bounce contained 91,429 frames at 48 kHz. A cross-profile
+comparison found one value off by one integer code in 182,858 values.
+The regression test checks the entire WAV header exactly and every PCM
+value within one 16-bit code. Probability and swing decisions are tested
+separately with exact comparisons. No bit-identical browser guarantee.
+
+Simulated MIDI tests exercised opt-in controller taps, keyboard, virtual
+pads, mixed routes, source switches, blocked hardware exports, missing
+assets and stop. Additional tests covered pinning, linked edits, 48 pads,
+legacy format migration, kit operations, bundle integrity, voice limits and
+chokes. These tests use a disconnected output bus. Physical controller
+playback, listening quality, long-session operation, hardware clock and
+full-path delay still need separate evidence.
+
+Reproduce the example with `KO_EVIDENCE=1 npm run test:e2e -- e2e/integration.spec.ts`.
+The original demo project, kit, WAVs and screenshot go in ignored private/.
+No user audio or device archives are fixtures.
+
 ## Phase 3 · First sample editor milestone · 17 December 2026
 
 **59 automated checks passed** with strict TypeScript and a production

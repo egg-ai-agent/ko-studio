@@ -49,7 +49,7 @@ describe mono and stereo 16-bit sampling, a high rate of 46,875 Hz, and up to
 16 mono or 12 stereo voices. Stretching, pitch and stereo use affect capacity.
 OS 2.5 added bidirectional USB audio, 26,250 and 32,000 Hz recording options and
 up to 40 seconds of mono recording. The stream rate macOS reports is separate
-from stored sample rates. KO Studio does not open an audio stream.
+from stored sample rates. Phase 1 did not open an audio stream. Phase 2 added opt-in [monitoring](audio.md).
 
 The current product page and [sample guide §10.2](https://teenage.engineering/guides/ep-133/functions)
 describe 128 MB. The [older Sample Tool support article](https://support.teenage.engineering/hc/en-us/articles/11639171890204-how-to-use-the-EP-sample-tool)
@@ -147,3 +147,11 @@ The [Web Audio specification](https://www.w3.org/TR/webaudio-1.0/#dom-baseaudioc
 explains why decoding through a playback context can change frame counts.
 The editor preserves file rate independently of the output device.
 Hardware sample acceptance, device read-back and transfer remain untested.
+
+## Phase 3B controller routing
+
+The [official external MIDI guide](https://teenage.engineering/guides/ep-133/how-to)
+documents sound 000 as a way to use a pad for MIDI without consuming a
+voice. The [system guide](https://teenage.engineering/guides/ep-133/system)
+describes channel restrictions and MIDI thru. Actual EMPTY pad output still
+requires a firmware-specific check. Studio does not configure these settings.

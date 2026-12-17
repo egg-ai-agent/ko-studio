@@ -57,3 +57,16 @@ IndexedDB database. This duplicates source bytes across variants but keeps
 each snapshot atomic and leaves the pattern schema intact. Revisit asset
 deduplication, portable backups and large-file processing before expanding
 the library.
+
+## ADR 007 · One transport and versioned instruments
+
+Use explicit Sample, Hardware MIDI and Preview routes. Auto preserves
+pre-existing behaviour. Preload immutable AudioBuffers, schedule voices
+on the audio clock and share the local graph with OfflineAudioContext.
+Block audible hardware tracks during offline export. Keep controller input
+off until a gesture. No MIDI echo or automatic controller restore.
+
+Keep the transport running during in-place mixing and source inspection.
+File parsing and waveform edits remain synchronous, so entering the full
+editor stops Studio. Assignment is explicit. Content-addressed assets
+supersede the per-copy byte duplication in ADR 006. See [format 2](patterns.md).

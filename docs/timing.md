@@ -94,3 +94,17 @@ updating a counter and simulating work. All 1,144 attacks and 1,144 releases
 arrived in order as 128 complete timestamp groups. This is a transport test,
 not an assertion that a physical device can render 48 simultaneous voices.
 Use `npm run benchmark -- --stacks-only` to repeat just this pass.
+
+## Integrated local playback
+
+Local and MIDI voices consume the same scheduled step. An absolute step
+and project seed initialise a probability stream. Restart and one-pass
+offline rendering begin at ordinal zero. Later live repetitions get new
+draws. Offline rendering uses project BPM and the same alternating swing
+delays and gate calculation. It cannot reproduce external clock jitter.
+The loop ends at the nearest output frame. A two-second tail is optional.
+Previously triggered voices may overlap, up to 32 active voices with
+oldest-first stealing. Equal nonzero choke groups interrupt the earlier
+voice, with the last row winning simultaneous hits. Stop disconnects queued
+and active local sources. The earlier CoreMIDI runs remain historical
+evidence for the MIDI scheduler, without measuring integrated audio latency.
