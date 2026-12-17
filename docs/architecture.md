@@ -151,3 +151,16 @@ Device file access would require its own permission boundary,
 firmware-specific fixtures, a preview of the exact target and change, explicit
 authorisation per destructive operation, a recoverable backup and read-back
 verification. No such pathway exists in this build.
+
+## Read-only discovery
+
+Device mounts an ephemeral backup inspector. The archive reader handles
+container bounds and checksums. ReadSession validates queries, correlates
+responses and enforces a single in-flight request. The native decoder and
+comparison functions operate on memory only. This path has no MIDI,
+IndexedDB, command encoder or project mutation capability. The UI requests
+a transport stop before heavy reads. See [device research](device-research.md).
+
+Incoming MIDI attacks are published separately from held-pad snapshots.
+The readout stays visible after release. Visual feedback never schedules
+an extra voice or changes the selected mixer strip.

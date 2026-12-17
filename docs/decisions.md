@@ -70,3 +70,11 @@ Keep the transport running during in-place mixing and source inspection.
 File parsing and waveform edits remain synchronous, so entering the full
 editor stops Studio. Assignment is explicit. Content-addressed assets
 supersede the per-copy byte duplication in ADR 006. See [format 2](patterns.md).
+
+## ADR 008 · Separate archive access from ordinary MIDI
+
+Begin device file research with a private file chosen in Device. Restrict
+the adapter to correlated, bounded metadata, sound and project reads.
+Keep the transport and ordinary MIDI client independent. Hardware version,
+capacity and provenance cannot be inferred from a ZIP file. The offline
+diff has no apply action. See [read boundaries](device-research.md).

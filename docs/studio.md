@@ -63,6 +63,11 @@ monitor. Master headroom cannot guarantee a clip-free mix.
 stop the USB monitor, set the sampler volume to zero on the tested unit,
 connect MIDI and select MIDI output Off for a local-only check. Disable
 hardware MIDI thru and select **Pad input**. Strike the mapped pads.
+**Last in** stays visible after release. With Night shift, A1 should show
+Sub pulse, A2 Dry clap, A3 Silver hat and A5 Wood block. The matching
+track and pad light briefly. Local trigger means Studio scheduled a voice.
+Confirm the sound by ear. The mixer selection stays where you left it.
+
 This listens for incoming notes on Sample and Preview only rows. It sends
 no echo and loads no sounds onto the device. Arm is separate and adds
 incoming hits to the running software pattern. Panic, hiding the page,

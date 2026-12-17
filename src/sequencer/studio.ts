@@ -12,7 +12,20 @@ function counters() {
   return { submitted:0, busy:0, overdubs:0, stack:0, preview:0 }
 }
 
+export interface PadAttack {
+  note:number
+  channel:number
+  velocity:number
+  track?:Track
+  local:'disabled'|'unassigned'|'external'|'triggered'|'missing'
+}
+
 export class Studio {
+  private attacks=new Set<(hit:PadAttack)=>void>()
+  onPadAttack=(fn:(hit:PadAttack)=>void)=>{
+    this.attacks.add(fn)
+    return ()=>{this.attacks.delete(fn)}
+  }
   stats = counters()
   readonly midi: MidiSession
   readonly workspace = new Workspace()
@@ -103,14 +116,23 @@ export class Studio {
     })
     midi.onInput = (entry,status) => {
       this.transport.receive(status,entry.timestamp)
-      if(this.state.controller && entry.note!==undefined && entry.gate) {
-        const t=work.doc.pattern.tracks.find(t=>t.note===entry.note)
+      if(entry.note!==undefined && entry.gate && byNote.has(entry.note)) {
         const key='input-'+entry.channel+'-'+entry.note
         if(entry.gate==='off') this.local.release(key)
-        else if(t && ['sample','preview'].includes(t.instrument.source)) {
-          this.local.release(key)
-          if(!this.local.hit(t,entry.velocity!,performance.now(),Infinity,key))
-            this.set({message:'Local sound missing. Check the pad assignment.'})
+        else {
+          const track=work.doc.pattern.tracks.find(t=>t.note===entry.note)
+          let local:PadAttack['local']='disabled'
+          if(!track) local='unassigned'
+          else if(this.state.controller) {
+            if(['sample','preview'].includes(track.instrument.source)) {
+              this.local.release(key)
+              local=this.local.hit(track,entry.velocity!,performance.now(),Infinity,key)?'triggered':'missing'
+              if(local==='missing') this.set({message:'Local sound missing. Check the pad assignment.'})
+            } else local='external'
+          }
+          // Deliver attacks independently of the frame-coalesced held-note set.
+          const hit={note:entry.note,channel:entry.channel!,velocity:entry.velocity!,track,local}
+          this.attacks.forEach(fn=>fn(hit))
         }
       }
       if (!this.state.armed || !this.transport.running || entry.gate !== 'on' ||

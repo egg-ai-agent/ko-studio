@@ -2,10 +2,11 @@ import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } fro
 import { byNote, pads } from '../midi/profile.ts'
 import { extend, hit, lengthOf, track, voices, type Hit, type Track } from '../sequencer/pattern.ts'
 import type { Quantise } from '../sequencer/library.ts'
-import type { Studio } from '../sequencer/studio.ts'
+import type { PadAttack, Studio } from '../sequencer/studio.ts'
 import type { Sync } from '../sequencer/timing.ts'
 import { Academy, LabelEdit, LibraryPanel } from './Library.tsx'
 import { Mixer, RenderPanel, SourceBadge } from './Mixer.tsx'
+import { BackupPanel } from './Backup.tsx'
 import { Icon } from './Icon.tsx'
 import './sequencer.css'
 
@@ -64,6 +65,42 @@ function Position({studio,grid,bar,follow,setBar}:{studio:Studio,grid:RefObject<
   return <div className="position"><b>{text}</b><small>{state.sync==='follow'?clock:'Bar · Beat · Step'}</small></div>
 }
 
+function LastPad({studio}:{studio:Studio}) {
+  const [last,show]=useState<PadAttack>()
+  useEffect(()=>{
+    const flashes=new Map<Element,number>()
+    const unsubscribe=studio.onPadAttack(hit=>{
+      show(hit)
+      const selector='.pad[data-note="'+hit.note+'"], [data-track-note="'+hit.note+'"]'
+      for(const node of document.querySelectorAll(selector)) {
+        clearTimeout(flashes.get(node))
+        node.setAttribute('data-hit','')
+        flashes.set(node,window.setTimeout(()=>{
+          node.removeAttribute('data-hit')
+          flashes.delete(node)
+        },360))
+      }
+    })
+    return ()=>{
+      unsubscribe()
+      for(const [node,id] of flashes) {
+        clearTimeout(id)
+        node.removeAttribute('data-hit')
+      }
+    }
+  },[studio])
+  const pad=last && byNote.get(last.note)
+  const t=last?.track
+  const sound=t?.instrument.source==='sample'?t.instrument.clip?.name:
+    t?.instrument.source==='preview'?t.voice:t?.instrument.source==='midi'?'Hardware':'Auto'
+  const status={disabled:'Pad input off',unassigned:'No track assigned',external:'No local trigger',
+    triggered:'Local trigger',missing:'Sound unavailable'}
+  return <div className="last-pad" aria-live="polite" aria-atomic="true">
+    {last && pad ? <><b>Last in · {pad.group}{pad.key}</b> · CH {num(last.channel)} · velocity {last.velocity}
+      {t && <> · {t.name} / {sound}</>} · {status[last.local]}</> : 'MIDI in · tap a pad to check its assignment'}
+  </div>
+}
+
 function TransportRow({studio,grid,bar,follow,setBar}:Parameters<typeof Position>[0]) {
   const state=studio.snapshot(), work=studio.workspace, {pattern,prefs}=work.doc
   const synced=state.sync==='follow'
@@ -102,6 +139,7 @@ function TransportRow({studio,grid,bar,follow,setBar}:Parameters<typeof Position
         onClick={studio.toggleController}>Pad input</button>
       <span>{modes[state.sync]}</span>
     </div>
+    {studio.midi.hasInput && <LastPad studio={studio}/>}
     {state.controller && <p className="notice">Controller on · incoming pads trigger Sample and Preview tracks locally.
       Stop USB monitoring and lower the sampler speaker to avoid doubling. No sounds are loaded on the K.O. II.</p>}
     {(state.message||state.armed) && <p className="notice" aria-live="polite">
@@ -237,6 +275,7 @@ export function Sequencer({studio,panel,openSound}:{studio:Studio,routes:string,
     </div>
     {rendering && <RenderPanel studio={studio}/>}
     {ws.error && <p role="alert">{ws.error}</p>}
+    {panel==='Device'&&<BackupPanel studio={studio}/>}
     {panel==='Library'&&<LibraryPanel studio={studio}/>}
     {panel==='Academy'&&<Academy studio={studio} goToFirst={first}/>}
     {p.tracks[row] && <Mixer key={p.tracks[row].id} studio={studio} track={p.tracks[row]} openSound={openSound}/>}
@@ -249,7 +288,7 @@ export function Sequencer({studio,panel,openSound}:{studio:Studio,routes:string,
       <div className="step-row ruler"><div className="track-label">Track / source · pad <span>4/4　1/16</span></div>
         {count.map(i=><b key={i} data-step={bar*16+i}>{num(bar*16+i+1)}</b>)}
       </div>
-      {p.tracks.map((t,r)=><div key={r} className={'step-row'+(t.mute||!t.solo&&p.tracks.some(other=>other.solo)?' muted':'')}>
+      {p.tracks.map((t,r)=><div key={r} data-track-note={t.note} className={'step-row'+(t.mute||!t.solo&&p.tracks.some(other=>other.solo)?' muted':'')}>
         <div className="track-label">
           <button className="audition" aria-label={'Audition track '+(r+1)} title={'Audition '+t.name}
             onClick={()=>{select([r,bar*16]);void studio.audition(t)}}><Icon name="play" size={12}/></button>

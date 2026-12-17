@@ -1,5 +1,23 @@
 # Verification record
 
+## Controller feedback and offline discovery · 17 December 2026
+
+The owner heard Mac audio from physical pads and saw the Local meter pulse.
+They could not see a corresponding pad change. The new Last in line records
+a received attack, channel, velocity, assigned track and local routing result.
+A short flash on the pad and row survives an immediate release. A simulated
+same-turn attack and release, unassigned D9 and zero echo passed in Chrome.
+Physical confirmation of the updated visual response, the four individual
+sounds, absence of doubling and the complete groove remains open. The
+owner reports current firmware without a version number.
+
+47 Node and 28 Chrome checks passed with strict TypeScript and production
+build. The [backup inspector](device-research.md) opened an original generated
+archive, checked WAV metadata, pad, scene and note data, and displayed a
+group comparison without requesting MIDI or creating an audio library.
+Fixture tests cover request isolation, corrupt archives, conversion losses
+and byte-preserving velocity trials. No real archive was available.
+
 ## Phase 3B · 17 December 2026
 
 The first integrated suite passed 42 Node and 27 isolated Chrome checks,
@@ -17,9 +35,9 @@ Simulated MIDI tests exercised opt-in controller taps, keyboard, virtual
 pads, mixed routes, source switches, blocked hardware exports, missing
 assets and stop. Additional tests covered pinning, linked edits, 48 pads,
 legacy format migration, kit operations, bundle integrity, voice limits and
-chokes. These tests use a disconnected output bus. Physical controller
-playback, listening quality, long-session operation, hardware clock and
-full-path delay still need separate evidence.
+chokes. These tests use a disconnected output bus. The subsequent physical
+controller observation is recorded above. Long-session operation,
+hardware clock and full-path delay remain open.
 
 Reproduce the example with `KO_EVIDENCE=1 npm run test:e2e -- e2e/integration.spec.ts`.
 The original demo project, kit, WAVs and screenshot go in ignored private/.

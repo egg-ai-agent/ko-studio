@@ -31,7 +31,7 @@ stops Studio playback and disarms recording. The USB monitor stays independent.
 See the [editor walkthrough and stereo delay exercise](docs/samples.md).
 
 1. Try a pad before connecting. **SIM** shows the bytes the app would send.
-   Pad preview is silent. The graphic responds to notes and velocity.
+   Simulated MIDI is silent. Assigned local samples and explicit Preview pads play on the Mac. The graphic responds to notes and velocity.
 2. Turn down the listening level. Stop recording, sampling and playback on
    the K.O. II. Exit Keys mode and connect by USB-C.
 3. Click **Connect MIDI**, allow access and check the input and output
@@ -100,6 +100,7 @@ Chrome, install Chromium with `npx playwright install chromium` and run
 - [Architecture](docs/architecture.md) and [decision records](docs/decisions.md)
 - [Phase 2 acceptance checklist](docs/phase2-acceptance.md)
 - [Hardware, browser and protocol research](docs/research.md)
+- [Offline backup inspector, compatibility and native exchange research](docs/device-research.md)
 - [Physical verification procedure](docs/hardware-check.md)
 - [Evidence and remaining tests](docs/verification.md)
 - [Roadmap and exit criteria](docs/roadmap.md)

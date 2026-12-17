@@ -66,7 +66,7 @@ The [manufacturer’s instructions](https://support.teenage.engineering/hc/en-us
 confirm desktop Web MIDI over USB for sample management, pad assignment and
 backup/restore. They do not supply a stable public file API.
 
-| Community source | Evidence to review in a future isolated prototype |
+| Community source | Earlier leads for the [offline prototype review](device-research.md) |
 | --- | --- |
 | [ep-series-sysex](https://github.com/kmorrill/ep-series-sysex) | Protocol notes, project and backup layouts, Python tooling, request IDs and seven-bit payload packing |
 | [ko2-io](https://github.com/trusch/ko2-io) | Rust implementation of file operations over USB MIDI, WAV handling and project tooling, drawing on earlier community work |
@@ -97,7 +97,7 @@ was imported, no file commands were issued and the app requests
   path introduce separate delays. A recorded press duration is not latency.
 - [Web Audio](https://webaudio.github.io/web-audio-api/) and
   [A tale of two clocks](https://web.dev/articles/audio-scheduling) explain
-  audio scheduling and main-thread timer jitter. For future timing work use
+  audio scheduling and main-thread timer jitter. Studio now uses
   audio-clock scheduling and short lookahead with measured clock conversion.
   See [architecture](architecture.md) for the library comparison.
 

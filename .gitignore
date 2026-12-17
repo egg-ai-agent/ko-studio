@@ -23,3 +23,6 @@ playwright-report/
 *.kokit
 *.kostudio
 private/
+*.pak
+*.ppak
+*.ep133
