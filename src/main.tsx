@@ -17,7 +17,7 @@ const session = new MidiSession()
 const studio = new Studio(session)
 const Board = memo(Sequencer)
 void studio.workspace.restore()
-if (import.meta.hot) import.meta.hot.dispose(() => { studio.close(); session.disconnect() })
+
 
 function useMidi() {
   const [state, setState] = useState(() => session.snapshot())
@@ -86,4 +86,10 @@ function App() {
   </main>
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><App/></StrictMode>)
+const root = createRoot(document.getElementById('root')!)
+root.render(<StrictMode><App/></StrictMode>)
+if (import.meta.hot) import.meta.hot.dispose(() => {
+  studio.workspace.checkpoint()
+  studio.close()
+  root.unmount()
+})

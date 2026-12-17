@@ -112,3 +112,14 @@ test('a sixfold speed change cannot overtake an already delayed offbeat', () => 
   assert.ok(steps.every((s,i)=>s.index===i && (!i || s.at>steps[i-1].at)))
   assert.equal(steps[4].at,907)
 })
+
+test('late slots are counted and skipped instead of retriggered in a burst',()=>{
+  const {time,transport,steps}=setup()
+  transport.play()
+  time.ms=195
+  time.fn!()
+  assert.equal(transport.lateSteps,1)
+  assert.equal(steps.length,1)
+  transport.restart()
+  assert.equal(transport.lateSteps,0)
+})

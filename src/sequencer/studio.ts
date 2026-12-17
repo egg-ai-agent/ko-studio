@@ -5,7 +5,12 @@ import { Workspace } from './library.ts'
 import { activeTracks, lengthOf, record, type Track } from './pattern.ts'
 import { Transport, subdivisions, stepsPerBar, type Sync } from './timing.ts'
 
+function counters() {
+  return { submitted:0, busy:0, overdubs:0, stack:0, preview:0 }
+}
+
 export class Studio {
+  stats = counters()
   readonly midi: MidiSession
   readonly workspace = new Workspace()
   readonly transport: Transport
@@ -42,18 +47,27 @@ export class Studio {
       step: ({ at,index,duration }) => {
         const { pattern, prefs } = work.doc
         const step = index % lengthOf(pattern)
+        let simultaneous = 0
         for (const h of activeTracks(pattern,step)) {
           // The physical instrument already sounded this overdub. Let it
           // enter the loop on the next pass, even for an early, short tap.
-          if (this.recorded.get(h.track.note) === index) continue
+          if (this.recorded.get(h.track.note) === index) {
+            this.stats.overdubs++
+            continue
+          }
           const gate = duration * h.duration / 100
           if (midi.hasOutput) {
             const result = midi.schedule(h.track.note, prefs.channel, h.velocity, at, gate)
             if (result === 'error') return this.transport.stop('Output lost. Reconnect and restart.')
+            if (result === 'busy') { this.stats.busy++; continue }
+            this.stats.submitted++
+            simultaneous++
           } else {
+            this.stats.preview++
             this.preview.hit(h.track.voice, h.velocity, at, gate)
           }
         }
+        this.stats.stack = Math.max(this.stats.stack,simultaneous)
         if (this.state.click && step % subdivisions === 0)
           this.preview.hit(step % stepsPerBar ? 'Click' : 'Accent',100,at,45)
       },
@@ -117,6 +131,7 @@ export class Studio {
       try { await this.preview.ready() } catch { return this.set({message:'Browser audio unavailable.'}) }
     }
     if (token !== this.serial) return
+    this.stats = counters()
     this.set({running:true,message:''})
     this.transport.play(this.state.sync)
   }

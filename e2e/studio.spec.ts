@@ -317,3 +317,13 @@ test('corrupt workspace recovery is explicit and reset preserves named patterns'
   await expect(page.getByText('Autosaved',{exact:true})).toBeAttached()
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
+
+test('stacked beat diagnostics agree with the MIDI events submitted since Play',async ({page})=>{
+  await connect(page)
+  await page.getByText('Playback diagnostics').click()
+  await page.getByRole('button',{name:'Play',exact:true}).click()
+  await expect(page.locator('.playback-report span')).toContainText('Largest stack 2')
+  await page.getByRole('button',{name:'Stop',exact:true}).click()
+  const count=await page.evaluate(()=>window.device.sent.filter(msg=>msg[0]===144).length)
+  await expect(page.locator('.playback-report span')).toContainText('MIDI attacks '+count+' ·')
+})

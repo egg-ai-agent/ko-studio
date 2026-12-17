@@ -50,14 +50,14 @@ mentions USB transport. The [MIDI Association](https://midi.org/summary-of-midi-
 defines FA, FB and FC. Device-specific Start, Continue and Stop behaviour
 has not been individually verified. No outbound transport controls are enabled.
 
-## Benchmark · 16 December 2026
+## Benchmark · 17 December 2026
 
 Chrome 159 on the Mac mini, 126 BPM. For each run the actual TypeScript
 transport timestamped 768 F8 messages (eight bars, about 15.24 s) to a
 dedicated virtual CoreMIDI destination. No physical output. The receiver
 logged packet host timestamps and callback receipt via AudioGetCurrentHostTime.
 The loaded run redrew 96 buttons and occupied the main thread for at least
-7 ms per animation frame, 944 frames. The idle run used no such loop.
+7 ms per animation frame, 945 frames. The idle run used no such loop.
 
 Expected interval was 19.841270 ms. Error for pulse i is elapsed time
 since pulse zero minus i times the exact interval. Drift is final signed
@@ -68,10 +68,29 @@ All values below are milliseconds.
 | --- | ---: | ---: | ---: | ---: |
 | Planned, both runs | <0.000001 | <0.000001 | <0.000001 | <0.000001 |
 | CoreMIDI packet timestamp, both | 0.00094 | 0.00098 | 0.00044 | −0.00097 |
-| Virtual callback, idle | 0.0396 | 0.1083 | 0.0193 | +0.0332 |
-| Virtual callback, loaded | 0.0452 | 0.0520 | 0.0241 | −0.0316 |
+| Virtual callback, idle | 0.0526 | 0.0793 | 0.0184 | +0.0244 |
+| Virtual callback, loaded | 0.0489 | 0.0939 | 0.0221 | +0.0062 |
 
-Smallest submission leads were 30.36 and 21.64 ms respectively. Relative
+Smallest submission leads were 30.93 and 22.34 ms respectively. Relative
 errors exclude fixed delay. These are individual runs, not worst-case bounds.
 No USB packet arrival at the EP-133, audible onset or audio round-trip
 latency is implied. A deterministic ten-minute test also checks the schedule.
+
+### Reproduce the benchmark
+
+Run `npm run benchmark` from the repository root with Node 24, installed
+Chrome, macOS and Apple command line developer tools. Allow about 40 seconds.
+Close any external MIDI routers. The optional diagnostic compiles an ephemeral
+CoreMIDI receiver in a temporary directory. A fresh browser context runs
+the transport with locally intercepted module requests. Chrome's combined
+site permission is temporary. The benchmark rejects SysEx-enabled access
+and targets only its unique virtual port. There are no runtime dependencies
+on these native developer tools. See the [recorded results](clock-run.json).
+
+A third pass exercises the Studio engine with all 48 rows enabled and
+alternating stacks of 2, 3, 6, 12, 16, 24, 32 and 48 simultaneous hits
+across 64 sixteenths. The UI thread also spends at least 7 ms per frame
+updating a counter and simulating work. All 1,144 attacks and 1,144 releases
+arrived in order as 128 complete timestamp groups. This is a transport test,
+not an assertion that a physical device can render 48 simultaneous voices.
+Use `npm run benchmark -- --stacks-only` to repeat just this pass.

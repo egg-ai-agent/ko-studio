@@ -105,6 +105,32 @@ function TransportRow({studio,grid,bar,follow,setBar}:Parameters<typeof Position
   </>
 }
 
+function PlaybackReport({studio, running}:{studio:Studio,running:boolean}) {
+  const report=useRef<HTMLSpanElement>(null)
+  useEffect(()=>{
+    function refresh(){
+      const {submitted,stack,busy,overdubs,preview}=studio.stats
+      if(report.current)report.current.textContent =
+        'MIDI attacks '+submitted+' · Largest stack '+stack+' · Late steps '+studio.transport.lateSteps+
+        ' · Busy notes '+busy+' · Overdub skips '+overdubs+' · Local hits '+preview
+    }
+    refresh()
+    if(running) {
+      const id=window.setInterval(refresh,250)
+      return ()=>window.clearInterval(id)
+    }
+  },[studio,running])
+  return <details className="playback-report">
+    <summary>Playback diagnostics</summary>
+    <span ref={report}/>
+    <p>Counts reset on Play. Attacks are submitted messages, including pending ones. Late steps miss the timing window.
+      Busy notes already have an owner. Overdub skips prevent an immediate echo.</p>
+    <p>Missing a sound? Set chance to 100%, solo the row, then add one row at a time.
+      Check pad mute groups and long tails. The K.O. II supports up to 16 mono or 12 stereo voices.
+      MIDI delivery alone cannot confirm audible playback.</p>
+  </details>
+}
+
 export function Sequencer({studio}:{studio:Studio,routes:string}) {
   const work=studio.workspace
   const ws=useSyncExternalStore(work.subscribe,work.snapshot)
@@ -273,6 +299,7 @@ export function Sequencer({studio}:{studio:Studio,routes:string}) {
           }
         }}>Remove track</button></>}
     </div>
+    <PlaybackReport studio={studio} running={state.running}/>
     <p className="board-help">Drag to paint · Shift-click to edit · M mute · S solo · Pad names are manual. Selecting an occupied address swaps pads.</p>
   </section>
 }

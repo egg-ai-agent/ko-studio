@@ -164,3 +164,8 @@
   .drawer {padding:10px}
   .track-label .audition {height:21px}
 }
+.playback-report {font-size:12px;color:#565650;line-height:1.5}
+.playback-report:not([open]) {float:right;margin-left:9px}
+.playback-report[open] {margin:8px 0;padding:12px;background:#e6e5de;border-radius:7px}
+.playback-report summary {font-weight:600}
+.playback-report span {font:600 12px/1.9 var(--mono);color:#353532}

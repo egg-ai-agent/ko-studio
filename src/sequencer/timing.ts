@@ -80,6 +80,7 @@ export class Transport {
   private tempo = 126
   private shuffle = 50
   private mode: Sync = 'notes'
+  lateSteps = 0
   follower = new Follower()
   get running() { return this.active }
   get source() { return this.mode }
@@ -107,6 +108,7 @@ export class Transport {
     this.waitingSince = this.lastWake = this.clock.now()
     this.origin = Math.max(this.lastWake, this.hooks.readyAt?.() ?? 0) + 32
     this.period = tempoMs(this.tempo) / pulses
+    this.lateSteps = 0
     this.follower = new Follower()
     const generation = ++this.generation
     const pump = () => {
@@ -131,7 +133,10 @@ export class Transport {
             this.period = tempoMs(this.tempo) / pulses
           }
           // Never burst stale ticks or notes after a late browser wakeup.
-          if (at < now - 4) continue
+          if (at < now - 4) {
+            if (pulse % perStep === 0) this.lateSteps++
+            continue
+          }
           if (this.mode === 'master') this.hooks.pulse(at)
           if (pulse % perStep === 0) this.enqueue(pulse / perStep, at)
         }
@@ -183,6 +188,7 @@ export class Transport {
     while (this.active && this.queue.length && this.queue[0].at <= limit) {
       const tick = this.queue.shift()!
       if (tick.at >= now - (this.mode === 'follow' ? 35 : 5)) this.hooks.step(tick)
+      else this.lateSteps++
     }
     this.hooks.flush(now, limit)
   }
