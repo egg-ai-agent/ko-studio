@@ -1,4 +1,45 @@
-# Verification record · 16 December 2026
+# Verification record
+
+## Phase 2 · 16–17 December 2026
+
+**Implementation delivered. Physical acceptance remains open.** The owner
+heard EP-133 audio through the Mac and could independently control the two
+listening levels. On this unit, setting the K.O. II volume knob to zero
+silenced its built-in speaker while USB audio continued. A headphone
+workaround was unnecessary and has not been tested.
+
+| Evidence | Result |
+| --- | --- |
+| Physical USB audio | Owner confirmed Mac playback and independent levels. No audio recording was collected. |
+| Browser-only latency | An unconnected interactive AudioContext in headless Chrome reported 48 kHz, 5.33 ms base and 16.0 ms output. It had no capture stream. These values do not measure the user's monitoring path. |
+| Clock timing | The [benchmark](timing.md) reports ideal deadlines, native timestamps and virtual receiver callbacks for idle and loaded Chrome. A separate simulated 10-minute test checked accumulated error. |
+| Automated checks | 29 Node tests and 17 Chrome tests passed. The suite retains the Phase 1 checks. It uses mock MIDI ports, a synthetic stereo signal in a real audio graph, real IndexedDB and a temporary browser profile. |
+| Persistence | An immediate reload initially restored the prior edit. A pending-workspace journal fixed that regression. Tests cover reload, named saves, duplicate, import, bad JSON and recovery without losing snapshots. |
+| Clock cancellation | Chrome 159 on this Mac exposed no MIDIOutput.clear. The app guards the next start and sends releases for queued notes. A submitted attack or pulse may still arrive during the 42 ms window. |
+| Safety | No hardware transport command, sample write, project write or file protocol was added. The clock benchmark targets an isolated virtual destination only. |
+
+### Owner's workstation check
+
+- The owner reported the physical and on-screen pad check through the
+  Mac working. No individual B–D logs, channel separation test or negotiated
+  stream settings were reported. Phase 1 had separate raw A7 evidence.
+- Disconnect and reconnect worked well according to the owner.
+- During sequencer playback, stacked hits sometimes seemed missing or
+  obscured by other sounds. This is an open observation. The isolated
+  [CoreMIDI stress test](timing.md) received all 2,288 messages. It does not
+  verify the sampler's mix or prove a cause. Playback diagnostics now show
+  submitted attacks, peak stack, skipped late steps and note ownership conflicts.
+
+**Outstanding physical acceptance.** Use the [14 checks](phase2-acceptance.md).
+Isolate the reported stacked-hit issue. Record representative group mappings,
+stereo separation, clipping, playing feel and instrumented latency where possible.
+Confirm the long loops, swing, mute, solo, velocity, overdub, both sync
+directions, repeated stops and manual audio restart individually. Local pattern
+restoration passed automated browser testing. The owner's normal-profile reload
+check remains open. No result here establishes a sub-20 ms end-to-end monitoring
+delay. Start, Stop and Continue have no device-specific bidirectional proof.
+
+### Phase 1 · 16 December 2026
 
 ## Phase 1 acceptance
 

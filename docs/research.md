@@ -100,3 +100,35 @@ was imported, no file commands were issued and the app requests
   audio scheduling and main-thread timer jitter. For future timing work use
   audio-clock scheduling and short lookahead with measured clock conversion.
   See [architecture](architecture.md) for the library comparison.
+
+## Phase 2 addendum · 16–17 December 2026
+
+- [What's new](https://teenage.engineering/guides/ep-133/whats-new) describes
+  bidirectional USB audio. The [system guide](https://teenage.engineering/guides/ep-133/system)
+  describes sampler USB input and MIDI clock settings. The owner confirmed
+  independent Mac listening with sampler volume at zero on this unit. See
+  [monitoring](audio.md) for routing and [acceptance](phase2-acceptance.md)
+  for physical checks.
+- [Play and record](https://teenage.engineering/guides/ep-133/play-and-record)
+  documents the device's own performance modes. Studio recording is an
+  independent quantised software overdub. Nothing arms the hardware.
+- [Chrome output selection](https://developer.chrome.com/blog/audiocontext-setsinkid),
+  [media device enumeration](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/enumerateDevices)
+  and [capture constraints](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/getUserMedia)
+  informed the two-stage permission and routing design. Actual negotiated
+  stream settings are displayed during monitoring.
+- The [MIDI message reference](https://midi.org/summary-of-midi-1-0-messages)
+  defines 24 pulses per quarter. Only the Studio master mode transmits
+  timing clock. [Timing evidence](timing.md) distinguishes virtual delivery,
+  device verification and audible onset.
+
+### Stacked attacks
+
+The owner reported that some simultaneous sounds might be hard to hear.
+The [mute group section](https://teenage.engineering/guides/ep-133/modes)
+describes groups in which the most recent hit cuts off other members.
+[Published voice limits](https://teenage.engineering/guides/ep-133/whats-new)
+are up to 16 mono or 12 stereo voices, reduced in some circumstances.
+A small number of simultaneous sequencer rows alone does not prove voice
+exhaustion. Long previous notes, mute groups, velocity, masking and timing
+are separate variables. See the [diagnostic procedure](sequencing.md).

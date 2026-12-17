@@ -2,8 +2,9 @@
 
 KO Studio runs as a single local browser application. Vite serves the app on
 loopback during development. The production build is static. React is the
-control surface. A separate TypeScript MIDI session owns all device I/O.
-There is no backend, cloud account, telemetry, microphone access or sample store.
+control surface. A TypeScript MIDI session owns MIDI I/O. A separate monitor
+manages browser audio permissions and routes. There is no backend, cloud
+account, telemetry or stored audio.
 
 ## Boundaries
 
@@ -23,8 +24,9 @@ There is no backend, cloud account, telemetry, microphone access or sample store
 
 Request ordinary MIDI only on a Connect gesture. Select a unique EP-133 by
 name or require a manual choice. Never fall back to an unrelated destination.
-Transmit just note on and note off for the documented range. No probe, MIDI
-thru, clock, CC, program change, SysEx, sample transfer or project command.
+Transmit note on and note off for the documented range. Only explicit
+Studio master mode also sends F8 clock. No device probe, MIDI thru, transport
+commands, CC, program change, SysEx, sample transfer or project command.
 Hardware recording and sampling must be off during performance tests.
 
 ## Session behaviour
@@ -56,7 +58,7 @@ available endpoints and a pending, open, missing, disabled or failed state.
   Filtering is a view operation. The current gate state and last attack are
   independent of the log. Pause snapshots the visible history. Clearing or
   pausing never interrupts playing.
-- All session data is in memory. Page reload drops state. The browser may
+- Live MIDI state is in memory. Reload drops the connection and log. The browser may
   remember site permissions independently. If a user chooses a port manually
   the app can address other MIDI equipment, so check the destination first.
 
@@ -68,14 +70,28 @@ timestamps come from `MIDIMessageEvent.timeStamp`. Local events use
 React receives at most one visual update per animation frame. A tap shorter
 than a frame may only be visible in the last-note readout and the log.
 
-No measured end-to-end latency is claimed. The future scheduler should use one
-musical timeline with separate adapters for the performance clock in
-milliseconds and Web Audio time in seconds. Schedule short lookahead windows
-with explicit send/start timestamps. Re-estimate the clock relationship using
-audio output timestamps where available. Reset queues and release owned notes
-on stop or clock loss. Measure clock drift and timing percentiles on loopback
-and physical hardware under load before choosing a horizon. Keep graphics,
-persistence and expensive audio work out of the scheduling callback.
+The Studio service owns a transport outside React. It translates each
+scheduled sixteenth into metronome accents, software drum hits or MIDI
+gates. The MIDI session pairs queued attacks and releases by note and
+channel. The clock follower consumes incoming F8 events before rendering.
+Only every 24th clock requests a display refresh. Clock-only messages are
+filtered from Events and can be viewed separately. See [timing](timing.md)
+for definitions, stop policy and measurements.
+
+Live monitor audio runs on a dedicated interactive AudioContext. Input
+stereo goes directly through a gain node to the selected sink. A parallel
+worklet calculates peaks without blocking playback. Its updates change
+meter styles directly. The independent preview context schedules original
+Web Audio percussion and a metronome against the system output. Stopping
+transport silences preview nodes without disturbing USB monitoring.
+
+## Pattern state
+
+Workspace publishes immutable snapshots to React and owns undo history.
+Stored projects include patterns and selected preferences. Transport,
+arming and device lifetimes stay outside the document. Presets are factories
+for editable local data, with no MIDI side effects on load. See the
+[format and storage policy](patterns.md) and [decision records](decisions.md).
 
 ## Dependency choices
 
@@ -98,4 +114,4 @@ A future local library should keep assets and metadata separate from MIDI
 session state. Device file access would require its own permission boundary,
 firmware-specific fixtures, a preview of the exact target and change, explicit
 authorisation per destructive operation, a recoverable backup and read-back
-verification. No such pathway exists in Phase 1.
+verification. No such pathway exists in this build.

@@ -1,10 +1,11 @@
 # KO Studio
 
-A local MIDI instrument and diagnostic console for the Teenage Engineering
-EP-133 K.O. II. Phase 1 covers USB MIDI discovery, playing and monitoring
-the 48 standard pads, and connection recovery.
+KO Studio is a local-first EP-133 workstation for playing pads, hearing
+USB audio on the Mac and making drum patterns in the browser. The
+Phase 2 implementation is available for [physical acceptance](docs/phase2-acceptance.md).
+See the [Phase 2 report](docs/phase2-report.md) and [verification record](docs/verification.md).
 
-![KO Studio in silent local preview with all four pad groups and MIDI monitor](docs/preview.png)
+![KO Studio sequencer with Classic house at 126 BPM](docs/workstation.png)
 
 ## Run it
 
@@ -17,7 +18,10 @@ npm run dev
 
 Open [KO Studio on this Mac](http://127.0.0.1:5173/) in Chrome. The dev server
 binds to loopback. Once dependencies are installed, no internet connection,
-external service or account is needed. Nothing is stored between page loads.
+external service or account is needed. Patterns autosave locally per browser origin.
+For a first beat without hardware, leave MIDI disconnected and press Play.
+The sequencer uses local drum synthesis. Try Academy for Week 1 exercises.
+Use Library to save snapshots and export a portable JSON file.
 
 1. Try a pad before connecting. **SIM** shows the bytes the app would send.
    Pad preview is silent. The graphic responds to notes and velocity.
@@ -31,7 +35,10 @@ external service or account is needed. Nothing is stored between page loads.
 5. Click **Disconnect** to release held app notes and close the ports.
    See the [hardware check](docs/hardware-check.md) for the full test.
 
-See [Live USB monitoring](docs/audio.md) to hear the EP-133 through the Mac independently of MIDI.
+For USB sound choose **Find audio**, allow the browser permission and
+choose **EP-133 → Mac mini Speakers**. Click **Monitor**. On the tested
+unit the sampler volume knob can be turned to zero while the Mac remains
+audible. See [audio routing](docs/audio.md) and [the sequencing guide](docs/sequencing.md).
 
 ## Controls
 
@@ -41,13 +48,19 @@ See [Live USB monitoring](docs/audio.md) to hear the EP-133 through the Mac inde
 | Group heading or A–D | Selects which bank the computer keyboard plays. The hardware's active group stays independent. |
 | 0–9, period, Enter | Plays the matching pad in that bank. Enter activates a focused button first. |
 | Channel / Velocity | Drag vertically or horizontally, use arrow keys for single steps, Home/End for limits or double-click to reset. These controls apply to outgoing notes. |
-| Esc | Releases notes held by KO Studio. |
+| Play / Space | Start or stop the Studio loop. Use Space outside interactive controls. |
+| Arm | Record incoming MIDI notes into the software pattern during playback. |
+| Shift-click | Inspect a step and adjust velocity, probability and gate. |
+| Cmd/Ctrl+Z | Undo. Add Shift to redo. |
+| Esc / Panic | Stop the sequencer, disarm, release app notes where connected and return to notes-only mode. |
 | Notes / Numbers | Switch the small pad legends between pitches and MIDI note numbers. |
 | MIDI monitor | Filter by direction or notes, freeze the view, clear events or collapse the log. The newest 160 events stay in memory. Pause only freezes the display. |
 | ? | Opens a quick guide. |
 
-The app requests ordinary Web MIDI on demand. It never transmits SysEx,
-transport, clock, controller, program, sample or project commands.
+The app requests ordinary Web MIDI on demand. Studio notes only is
+the default. Studio master explicitly enables F8 timing clock. The app
+does not send SysEx, Start, Stop, Continue, controller, program, sample
+or project commands.
 **Keep the device out of record and sample modes.** Received notes can be
 recorded by an armed instrument. No software can deliver a release across
 an unplugged cable.
@@ -62,6 +75,7 @@ an unplugged cable.
 | `npm run preview` | Serve the existing build on loopback |
 | `npm run test:e2e` | Build and run Playwright against a dedicated preview on port 4175 using simulated Web MIDI |
 | `npm run check` | Unit tests, type check, production build and Chrome tests |
+| `npm run benchmark` | Optional virtual CoreMIDI [timing benchmark](docs/timing.md) on macOS with Chrome and Apple developer tools |
 | `npm run verify:ports` | Separate, optional **physical** check with a trusted dev server running on port 5173. See the [procedure](docs/hardware-check.md). |
 
 The browser suite uses installed Chrome by default. For a machine without
@@ -70,7 +84,12 @@ Chrome, install Chromium with `npx playwright install chromium` and run
 
 ## Engineering notes
 
-- [Architecture and design decisions](docs/architecture.md)
+- [Sequencing and Academy](docs/sequencing.md)
+- [USB monitoring, mute and latency](docs/audio.md)
+- [Timing, sync modes and benchmark](docs/timing.md)
+- [Pattern storage and JSON format](docs/patterns.md)
+- [Architecture](docs/architecture.md) and [decision records](docs/decisions.md)
+- [Phase 2 acceptance checklist](docs/phase2-acceptance.md)
 - [Hardware, browser and protocol research](docs/research.md)
 - [Physical verification procedure](docs/hardware-check.md)
 - [Evidence and remaining tests](docs/verification.md)

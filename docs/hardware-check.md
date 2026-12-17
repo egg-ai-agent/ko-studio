@@ -1,5 +1,10 @@
 # EP-133 hardware check
 
+For Phase 2 use the [workstation acceptance checklist](phase2-acceptance.md).
+The following procedure covers the original pad and MIDI checks. Leave the
+sequencer stopped, choose Studio notes only and stop USB monitoring for
+these isolated tests.
+
 Allow about five minutes for a first check. The extended map pass takes
 longer. Use an existing project containing sounds. No reset, sample import,
 pad reassignment or firmware change is required.
@@ -29,7 +34,7 @@ pad reassignment or firmware change is required.
    missing, check the cable and Chrome site settings. Use the input and output
    selectors individually if automatic matching is ambiguous. Select **Off**
    for the output to do a listen-only check.
-2. With the monitor on **All events**, select group A on the hardware and tap
+2. With the monitor on **Events**, select group A on the hardware and tap
    7. Look for an **IN** note 45 (A2), followed by a release. An attack on
    channel 1 at velocity 100 reads `90 2D 64` in hexadecimal. Either
    `90 2D 00` or `80 2D 00` closes the gate. A velocity-sensitive pad can

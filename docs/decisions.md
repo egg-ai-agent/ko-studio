@@ -1,0 +1,43 @@
+# Phase 2 architectural decisions
+
+## ADR 002 · Explicit USB audio routes
+
+**Accepted.** Use MediaDevices and an interactive Web Audio context. Open
+a separate, exact input after the permission-only scan. Block sampler
+outputs and matching hardware groups. Route the output with setSinkId when
+available. Disconnect on device changes rather than trusting a substituted
+default. This trades automatic restart for a predictable listening path.
+An audio worklet reports per-channel maxima. No recordings are retained.
+
+## ADR 003 · Anchored musical time
+
+**Accepted.** Derive timestamped events from integer pulse indices and
+an anchor. Fill a short bounded window using a replaceable clock.
+A timer may be late, so the deadline belongs to the MIDI port or audio
+engine. A render callback only reads the timeline. Clock follower mode
+counts incoming pulses directly. Use the system's published clock modes.
+The generic transport chart alone does not establish specific hardware
+command behaviour. Withhold FA, FB and FC transmission pending verification.
+Chrome's lack of queue clearing requires a short drain interval on restart.
+
+## ADR 004 · IndexedDB and refresh recovery
+
+**Accepted.** [IndexedDB](https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API)
+stores versioned working documents and named snapshots asynchronously.
+It supports transactional renames and can accommodate larger future
+collections. [Web Storage](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API)
+is synchronous and string-based. Limit its use to a single recovery record
+on navigation while a write is pending. An immediate-reload browser test
+demonstrated the need for this fallback. No continuous synchronous writes
+occur in the scheduling callback. Browser origin and storage quota remain
+operational limits.
+
+## ADR 005 · Original preview voices and manual sound identity
+
+**Accepted.** A small independent Web Audio graph supplies local percussion
+and click accents. It requires no samples, library or external service.
+MIDI output takes precedence over preview percussion. The real sampler's
+sound names cannot be inferred from note numbers. Keep preview voices,
+user-assigned labels and hardware addresses distinct. Swapping an occupied
+address prevents duplicate tracks firing the same hardware note. Presets
+and Academy exercises change the software workspace only.
