@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
+import { Transport } from '../src/sequencer/timing.ts'
 import { MidiSession, historyLimit } from '../src/midi/session.ts'
 import type { Access, Input, Output } from '../src/midi/ports.ts'
 
@@ -237,4 +238,35 @@ test('uncancellable queues get a timestamped safety release and a restart bounda
   assert.deepEqual(calls,[[[144,45,100],start],[[128,45,0],start+1]])
   assert.ok(session.readyAt > start)
   assert.equal(session.schedule(45,1,100,start,90),'busy')
+})
+
+// Rehearsal only. The clock, output and one-pass boundary exist in this test.
+// No device port, hardware activation or production transfer action.
+for(const cancel of [false,true]) test('one-bar performance simulation · '+(cancel?'early stop':'four A7 notes'),async()=>{
+  const {session,connect,output}=setup()
+  const calls:[number[],number][]=[]
+  let now=0
+  Object.assign(output,{send(bytes:number[],at:number){calls.push([bytes,at])}})
+  await connect()
+  let wake:(()=>void)|undefined
+  const transport=new Transport({
+    step({index,at,duration}) {
+      if(index>=16 || index%4) return
+      assert.equal(session.schedule(45,1,100,at,duration*.6),'queued')
+    },
+    pulse(){assert.fail('No MIDI clock')},
+    flush(time,limit){assert.ok(session.flush(time,limit))},
+    stopped(){session.panic()},
+  },{now:()=>now,wake(fn){wake=fn;return ()=>{wake=undefined}}})
+  transport.configure(120,50)
+  transport.play('notes')
+  const stale=wake!
+  for(now=10;now<=(cancel?300:2030);now+=10) wake?.()
+  transport.stop()
+  now=5000
+  stale()
+  assert.deepEqual(calls,(cancel?[0]:[0,500,1000,1500]).flatMap(t=>[
+    [[144,45,100],32+t],[[128,45,0],107+t],
+  ]))
+  session.disconnect()
 })

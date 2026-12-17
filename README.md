@@ -70,6 +70,12 @@ the pad map and save WAVs or a kit. For the tested factory archive, select
 factory Group A pad addresses. Save the current project first.
 See the [archive walkthrough and limits](docs/backup-workflow.md).
 
+Use **Index formats & pads** to filter sounds by encoding and known assignments. [Supported native loops](docs/native.md) can retain their local gate durations. The newer A22 and B04 layouts remain undecoded.
+
+## Prepare a manual K.O. II kit
+
+In **Library**, export your project for editing and choose **Export manual ZIP** for converted WAVs, a pad worksheet, a step sheet and a JSON manifest. Try **Open Night shift** after saving current work. [Installation and recording](docs/portability.md) remain separate, unverified physical steps. No hardware writes are authorised. See the [incident review](docs/incident.md).
+
 ## Controls
 
 | Control | Behaviour |

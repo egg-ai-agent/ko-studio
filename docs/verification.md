@@ -1,5 +1,30 @@
 # Verification record
 
+## Phase 4A / 5A · Offline reliability and portability · 17 December 2026
+
+**No physical session during this iteration.** No hardware inquiry, note, live file access, recording or persistent change. The normal display after recovery was the last owner observation. The [incident reconstruction and later checklist](incident.md) distinguish inferred request order from evidence. The production bundle excludes the file codec, reader, inventory UI, replay and lab. No private backup was opened.
+
+**159 passing checks** with both optional archives, comprising 95 Node tests and 64 Chrome tests. Strict TypeScript and the production build passed. The test build uses a separate output folder and loopback port 4175 so tests do not replace an active preview. The production HTML and JS served at 4174 matched the local build.
+
+| Scope | Result and limits |
+| --- | --- |
+| Interrupted reads | Deterministic replay now covers failure while waiting on metadata, interruption after a valid first project page, individual header predicates, malformed or stale frames, timeout, cancellation, late replies and cleanup. Simulated only. |
+| Archive | Factory index found 309 PCM16 WAVs at 46,875 Hz, 180 assigned slots and 180 assignments. The historical unit had 174 assignments. The factory archive cannot substitute for that snapshot. Name, format, project, pad, audition and raw member views exercised offline. Inspector layout checked from 320 to 1440 px. |
+| [Native patterns](native.md) | A01 and B01 from one published 2.0.5 PPAK matched independently parsed note tuples including tick gates. Chrome opened, re-exported and rendered A01. A22 and B04 on 2.6.1 remain opaque. No paired physical listening comparison. |
+| [Manual exchange](portability.md) | Night shift, four bars at 126 BPM and 54% swing. Six local WAVs on A1–A6, 158,196 bytes of WAV files. Python zipfile and wave checked all nine members, CRCs, names, channel counts, frame counts, nonzero levels and PCM16 at 46,875 Hz. Conversion tests also cover stereo, lower rates, alias rejection, edits, missing assets and clipping. No official tool upload. |
+| MIDI | Existing fake MIDI output received just the four note pairs in the proposed two-second pass and one pair on an early stop. No clock, transport, activation or file messages. Reception, recording and independent playback of the new test are unverified. |
+| Sound design | Generated hi-hat and tuned percussion exported as WAVs, assigned to tracks, saved and reapplied as a kit, packaged and sequenced in an isolated profile. No hardware audio test. |
+
+Reproduce with local reference files only. The optional archive checks add four tests to the default suite. Generated examples and source archives stay under ignored `private/`. No fixture downloads occur during testing.
+
+```sh
+KO_FACTORY_ARCHIVE=private/ep-133-factory-DRyE_DHC.pak \
+KO_NATIVE_ARCHIVE=private/reference/ZacharySBrown-3-reference_minimal.ppak npm run check
+npm run build
+```
+
+**Open physical checks** include stable standalone operation and data integrity after recovery, owner-approved official backup comparison, MIDI clock in each direction, measured latency and sustained playback. A separate owner decision is required for any recording or sample installation. No live storage retry is planned.
+
 ## Read-only inventory · 17 December 2026
 
 **Physical evidence.** A USB EP-133 reported OS and software 2.6.1 in

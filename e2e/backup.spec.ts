@@ -229,6 +229,10 @@ test('index limits results to known assignments and exposes opaque raw bytes wit
   await page.getByLabel('Project member').selectOption('patterns/a22')
   await expect(page.locator('.native-members')).toContainText('7 bytes per possible record')
   await expect(page.locator('.native-members pre')).toContainText('01 01 0c 00')
+  for(const width of [320,390,900,1440]) {
+    await page.setViewportSize({width,height:900})
+    expect(await page.locator('.backup').evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true)
+  }
   await expect(page.locator('body')).not.toHaveAttribute('data-requested','yes')
 })
 
@@ -262,7 +266,13 @@ if(process.env.KO_NATIVE_ARCHIVE) test('captured A01 opens and exports as an edi
   for await(const part of await wav.createReadStream()) samples.push(part)
   const output=readWave(Uint8Array.from(Buffer.concat(samples)).buffer)
   expect(output.channels[0].length).toBe(192000)
-  for(let i=0;i<4;i++) expect(output.channels.some(c=>c.subarray(i*48000,i*48000+6000).some(v=>Math.abs(v)>.001))).toBeTruthy()
+  // At 120 BPM and 48 kHz each 96 PPQN tick lasts 250 frames.
+  for(const [i,ticks] of [24,29,32,29].entries()) {
+    const block=output.channels.map(c=>c.subarray(i*48000,(i+1)*48000))
+    expect(block.some(c=>c.subarray(0,128).some(v=>Math.abs(v)>.001))).toBeTruthy()
+    const end=Math.max(...block.map(c=>c.findLastIndex(v=>v!==0)+1))
+    expect(Math.abs(end-ticks*250)).toBeLessThan(8)
+  }
   if(process.env.KO_SAVE_REFERENCE) await wav.saveAs('private/reference-a01.wav')
   await expect(page.locator('body')).not.toHaveAttribute('data-requested','yes')
 })

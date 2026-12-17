@@ -91,11 +91,11 @@ from a directory gap, a zero assignment or a folder-only TAR.
 | MIDI notes and USB monitor | Physical observations | A7 in and out, independent sampler and Mac volume and reconnect. Latest pad test produced Mac audio and meter activity. See [verification](verification.md). |
 | MIDI identity and installed OS | Physical verification on 2.6.1 | One EP-133, model SKU TE032AS001. Identity matched twice. The separate metadata replies agreed on both versions. Other SKUs, modes and firmware are untested. |
 | Sample storage and inventory | Physical verification on 2.6.1 | Sound pool capacity, free bytes, occupied IDs, names, sizes, rates, channels and formats. Voice availability and writable capacity remain untested. |
-| PAK inventory, sample and project reads | Public factory archive verified offline | Nine project members, 309 decodable WAVs. PPAK and other releases require independent checks. Model metadata is unauthenticated. |
+| PAK inventory, sample and project reads | Public factory archive verified offline | Nine project members, 309 decodable WAVs. One [OS 2.0.5 PPAK](native.md) also checked. Other releases require independent checks. Model metadata is unauthenticated. |
 | Local sample and kit copies | Factory kit and synthetic shelf checks | Raw sources only. Registered sound edits on hardware are outside the copy. |
 | Pad assignments | Physical comparison | 192 stored records matched live metadata. Another 240 positions reported zero without a stored record. |
 | Patterns, scenes, song list and tempo | Experimental interpretation of live TARs | P01 had two version-1 pattern files. Both stay opaque. Scene references, song and tempo are decoded but have no listening or screen confirmation. |
-| Native comparison and round trip | Experimental, offline | One group at a time. A fixture-only trial changes known velocity bytes on a copy and restores the entire original project TAR byte for byte. No regenerated ZIP or hardware restore test. |
+| Native comparison and round trip | Experimental, offline | One group at a time. A fixture-only trial changes known velocity bytes on a copy and restores the entire original project TAR byte for byte. No native archive regeneration or hardware restore test. [Manual ZIP](portability.md) is separate. |
 | Native project retrieval | Suspended after interruption | Nine project archives were read during probing. The later app scan failed at a header check. No activation, export or restore. |
 | Direct audio retrieval | Unsupported | Sound content is outside the allowed read operations. Performance MIDI keeps SysEx off. |
 | Native project, kit and sample writes | Unauthorised and unavailable | No command builder, transfer, automatic hardware recording or restore. |
@@ -146,23 +146,23 @@ require a fresh session. Never issue a reset or write as a read retry.
 - The internal timeline uses 96 ticks per quarter, versus 24 MIDI clocks
   per quarter. For 4/4 a straight sixteenth takes 24 internal ticks.
   Studio's odd steps move by 24 × (swing − 50) / 50 ticks. Durations use
-  the swung interval and gate percentage. The projection reports rounding
+  the swung interval and gate percentage or explicit local tick durations. The projection reports rounding
   and the risk of global swing being applied again.
-- A group entry has a four-byte header followed by eight-byte records.
+- A supported marker-zero group entry has a four-byte header followed by eight-byte records.
   The parser recognises pad indices, little-endian start and duration,
   pitch, velocity and a trailing flag. Pad ordinal 1 means top-left 7,
   ordinal 7 means 1. Pad root pitch and pad address serve different roles.
-  Automation counts towards the tentative 255-record limit. Preserve
+  Require an exact match to the little-endian count word. Hardware event limits are unverified. Preserve
   unknown flags, settings, mixed records, order and padding.
 - The projection uses captured root pitch where known. It flags missing
   assignments, mix differences, probabilistic or muted steps, mismatched
   loop length, tempo and meter. It cannot equate a Studio asset to a slot.
   Local pattern copies reject off-grid hits, collisions, per-note pitch
-  changes and automation. Gate changes need review. Scene arrangements
+  changes and automation. Local tick gates can preserve original lengths. Percentage conversion needs review. Scene arrangements
   remain outside Studio.
   Validate a future compiler against real paired captures and small known
   edits before offering a native file. Preserve unknown bytes on no-op.
-- The [performance guide](https://teenage.engineering/guides/ep-133/play-and-record)
+- See the [controlled performance plan](portability.md). The [performance guide](https://teenage.engineering/guides/ep-133/play-and-record)
   suggests a separate manual recording experiment. Under future explicit
   approval, use a backed-up disposable target, confirmed clock and pad
   map, and manual hardware record control. Compare captured notes, loop

@@ -88,7 +88,7 @@ Ordinary left and right programme audio cannot establish monitoring delay.
 
 ## Create a kick or bass sound
 
-Open **Samples → Kick & bass synth**. Start with Bass at A1 (55 Hz),
+Open **Samples → Drum & bass synth**. Start with Bass at A1 (55 Hz),
 400 ms and 60% harmonics. Choose **Create sound** to put a new source
 in the editor. Audition at low volume. Compare 0% and 80% harmonics
 by creating a new sound each time. The higher partials make the note
@@ -105,6 +105,12 @@ They cannot be recovered from a saved WAV.
 Assign the sound, return to Studio and select the source below the track
 name to try [filtering and drive](studio.md#shape-the-mix). The sample
 editor still auditions the edit before the track mixer.
+
+## Make a hat or tuned percussion
+
+Choose **Hi-hat**. Try 100 ms and 25% Metal for a short noisy tick. Assign it to a pad. Make a second version at 450 ms and 70% Metal and assign a different pad. Put both in the same choke group in the mixer so a closed hit cuts the longer one short. For **Perc**, start at A3, 240 ms, then increase Ring to bring out the upper resonance. Try quieter hits on steps 4, 8 and 15.
+
+Each generated WAV follows the same editor, save, pad and kit workflow. **Export WAV** gives you the editor file. **Library → Export manual ZIP** prepares the assigned sounds and a beat sheet for [later exchange](portability.md).
 
 ## Start with a sound from an EP archive
 

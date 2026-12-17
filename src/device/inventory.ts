@@ -130,9 +130,14 @@ async function readProject(read: Reader, dir: Entry, budget: number) {
   const file = entry(header, 0)
   // A real header failed validation. Its precise layout is still unknown.
   // Keep the strict fixture contract until independent evidence is available.
-  requireValid(file.id === dir.id && file.next === header.length && header.length <= 128 && (file.flags & 7) === 6 &&
-    file.size > 0 && file.size % 512 === 0 && file.size <= Math.min(budget, 4 * 1048576),
-    'Unexpected project header or size.')
+  // Report the failed predicate without logging filenames or payloads.
+  requireValid(file.id === dir.id, 'Project header node mismatch.')
+  requireValid(file.next === header.length, 'Trailing project header bytes.')
+  requireValid(header.length <= 128, 'Project header too long.')
+  requireValid((file.flags & 7) === 6, 'Unexpected project header flags.')
+  requireValid(file.size > 0, 'Empty project body.')
+  requireValid(file.size % 512 === 0, 'Unaligned project body.')
+  requireValid(file.size <= Math.min(budget,4 * 1048576), 'Project body exceeds read budget.')
   const tar = new Uint8Array(file.size)
   // GET is stateful. No other commands between open and the exact end.
   // Never issue a speculative read to find EOF.

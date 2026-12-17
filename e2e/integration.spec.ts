@@ -1,4 +1,5 @@
 import { test,expect,type Page } from '@playwright/test'
+import { directory } from '../src/device/archive.ts'
 import { readWave,writeWave } from '../src/samples/wave.ts'
 import { example } from '../src/samples/examples.ts'
 
@@ -380,4 +381,66 @@ test('Night shift loads six local pads, plays with no MIDI sends, bounces and re
   await press(page,'Undo')
   await expect(page.getByLabel('Pattern name')).toHaveValue('Classic house')
   await expect(page.locator('.source-badge svg')).toHaveCount(0)
+})
+
+test('manual ZIP contains Night shift samples, assignments and all four bars without any MIDI',async({page})=>{
+  await isolated(page)
+  await press(page,'Library')
+  await press(page,'Export manual ZIP')
+  await expect(page.locator('.kit-library')).toContainText('Assign a local sample')
+  await press(page,'Open Night shift')
+  await expect(page.locator('.kit-library')).toContainText('Night shift loaded')
+  const [zip]=await Promise.all([page.waitForEvent('download'),press(page,'Export manual ZIP')])
+  const chunks:Buffer[]=[]
+  for await(const part of await zip.createReadStream()) chunks.push(part)
+  const archive=await directory(new Blob([Buffer.concat(chunks)]))
+  const read=(key:string)=>archive.read(key,1048576,new AbortController().signal)
+  const text=async(key:string)=>new TextDecoder().decode(await read(key))
+  const manifest=JSON.parse(await text('manifest.json'))
+  expect(manifest.samples).toHaveLength(6)
+  expect(manifest.bpm).toBe(126)
+  expect(manifest.swingPercent).toBe(54)
+  expect(manifest.rows[5].settings.tone.drive).toBe(9)
+  expect(await text('pattern.txt')).toContain('Bar 4')
+  expect(await text('README.txt')).toContain('Round bass')
+  for(const [i,s] of manifest.samples.entries()) {
+    expect(s.pad).toBe('A'+(i+1))
+    const wav=readWave((await read(s.file)).buffer as ArrayBuffer)
+    expect(wav.rate).toBe(46875)
+    expect(wav.channels[0].length).toBe(s.frames)
+  }
+  expect(await page.evaluate(()=>window.device.sent)).toEqual([])
+  if(process.env.KO_SAVE_REFERENCE) await zip.saveAs('private/night-shift-manual.zip')
+})
+
+test('hat and percussion go from the designer to WAVs, sequenced pads, a saved kit and manual export',async({page})=>{
+  await isolated(page)
+  await press(page,'Samples')
+  await page.locator('.synth summary').click()
+  for(const [voice,id,frames] of [['Hi-hat',39,5760],['Perc',40,11520]] as const) {
+    await page.locator('.synth').getByRole('button',{name:voice,exact:true}).click()
+    await press(page,'Create sound')
+    await expect(page.getByLabel('Sample name')).toHaveValue(new RegExp('^'+voice+' '))
+    const [wav]=await Promise.all([page.waitForEvent('download'),press(page,'Export WAV')])
+    const chunks:Buffer[]=[]
+    for await(const part of await wav.createReadStream()) chunks.push(part)
+    expect(readWave(Uint8Array.from(Buffer.concat(chunks)).buffer).channels[0].length).toBe(frames)
+    await page.getByLabel('Assign to pad').selectOption(String(id))
+    await press(page,'Assign')
+    await expect(page.getByText('Assigned '+voice,{exact:false})).toBeVisible()
+  }
+  await press(page,'Back to Studio')
+  await press(page,'Library')
+  await page.getByLabel('Kit name',{exact:true}).fill('Metal & wood')
+  await press(page,'Save kit')
+  await expect(page.locator('.kit-library')).toContainText('Saved kit')
+  await press(page,'Load kit')
+  await expect(page.locator('.kit-library')).toContainText('Applied Metal')
+  await press(page,'Export manual ZIP')
+  await expect(page.locator('.kit-library')).toContainText('2 WAVs')
+  await press(page,'Library')
+  await press(page,'Play')
+  await expect.poll(()=>page.evaluate(()=>Number(document.body.dataset.hits??0))).toBeGreaterThanOrEqual(2)
+  await press(page,'Stop')
+  expect(await page.evaluate(()=>window.device.sent)).toEqual([])
 })

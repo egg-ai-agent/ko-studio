@@ -28,7 +28,7 @@ Reviewed the [pattern anatomy](https://github.com/ZacharySBrown/ep133-ppak/blob/
 | A01 | 2 | A dot, MIDI 36, p10, slot 700 | 1, 9, 17, 25 | 100 / 60 | 24, 29, 32, 29 | 0, 8, 16, 0 |
 | B01 | 1 | B dot, MIDI 48, p10, slot 701 | 1, 9 | 100 / 60 | 29, 40 | 0, 0 |
 
-Both patterns reprojected with zero missing or additional note tuples (time, pad, pitch, velocity and gate). A01 also opened in Chrome, displayed two hits on each bar, exported with its original stereo 44.1 kHz WAV and tick values, unpacked and rendered four seconds of stereo audio with signal at seconds 0, 1, 2 and 3. These checks cover note reconstruction. The local copy uses the original WAV at its root with a Studio gate. Unknown flags, hardware sound processing, scenes and device playback modes can affect the musical result.
+Both patterns reprojected with zero missing or additional note tuples (time, pad, pitch, velocity and gate). A01 also opened in Chrome, displayed two hits on each bar, exported with its original stereo 44.1 kHz WAV and tick values, unpacked and rendered four seconds of stereo audio with signal at seconds 0, 1, 2 and 3. Independent inspection of the exported project confirmed the embedded WAV was byte-identical to the source. At 48 kHz, each tick is 250 frames here. Last nonzero frames were 5,999, 7,249, 7,999 and 7,249 relative to the four attacks, exactly matching the four gates. These checks cover note reconstruction. The local copy uses the original WAV at its root with a Studio gate. Unknown flags, hardware sound processing, scenes and device playback modes can affect the musical result.
 
 ## Repeat
 

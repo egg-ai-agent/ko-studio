@@ -135,7 +135,7 @@ nav.workspace button { font:600 13px "Helvetica Neue",sans-serif; min-height:30p
 }
 .shelf .synth {margin-top:18px;border:1px solid #c9c9c2;background:#e5e4dd;border-radius:8px;padding:10px;min-width:0}
 .synth summary {font:600 13px "Helvetica Neue",sans-serif;cursor:pointer}
-.synth .segments {display:flex;margin-top:12px}
+.synth .segments {display:grid;grid-template-columns:1fr 1fr;margin-top:12px;gap:2px}
 .synth .segments button {flex:1}
 .synth label {margin:13px 0;font:11px var(--mono);display:grid;grid-template-columns:auto 1fr;gap:6px}
 .synth b {text-align:right}

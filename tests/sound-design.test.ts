@@ -53,3 +53,21 @@ test('drive is bounded, symmetric, monotonic and reuses its curves',()=>{
   }
   assert.throws(()=>driveCurve(25))
 })
+
+test('hat and tuned percussion have deterministic timbre, decay and click-free bounded edges',()=>{
+  for(const voice of ['Hi-hat','Perc'] as const) {
+    const patch={voice,root:33,length:180,character:80}
+    const wav=synthesise(patch)
+    assert.deepEqual(wav,synthesise(patch))
+    assert.notDeepEqual(wav,synthesise({...patch,character:0}))
+    assert.notDeepEqual(wav,synthesise({...patch,root:45}))
+    const c=readWave(wav).channels[0]
+    assert.equal(c.length,8640)
+    assert.equal(c[0],0)
+    assert.equal(c.at(-1),0)
+    assert.ok(c.some(v=>v>.12))
+    assert.ok(c.every(v=>Math.abs(v)<1))
+    const power=(x:Float32Array)=>x.reduce((a,b)=>a+b*b,0)
+    assert.ok(power(c.slice(0,1000))>100*power(c.slice(-1000)))
+  }
+})

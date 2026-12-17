@@ -96,7 +96,7 @@ test('production bundles contain no inventory transport, reader or simulator', a
     return bundle.output.flatMap(chunk => chunk.type === 'chunk' ? Object.keys(chunk.modules) : [])
   }).map(id => id.replaceAll('\\', '/'))
   expect(modules.some(id => id.endsWith('/src/device/discovery.ts'))).toBe(true)
-  expect(modules.filter(id => /\/(device\/(file-wire|inventory)|ui\/Inventory|tests\/inventory-lab)\.tsx?$/.test(id))).toEqual([])
+  expect(modules.filter(id => /\/(device\/(file-wire|inventory)|ui\/Inventory|tests\/(inventory-lab|replay))\.tsx?$/.test(id))).toEqual([])
 })
 
 test('separate inventory reads projects and pad metadata, then all browsing stays local', async ({page})=>{

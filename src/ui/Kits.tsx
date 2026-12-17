@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { manualExchange } from '../device/exchange.ts'
 import { nightShift } from '../sequencer/night-shift.ts'
 import { applyKit, kits, makeKit, type Kit } from '../sequencer/kits.ts'
 import { pack, restoreBundle, type Content } from '../sequencer/bundle.ts'
@@ -76,6 +77,16 @@ export function Kits({studio}:{studio:Studio}) {
     <div className="drawer-heading">
       <button className="control" disabled={busy||!work.snapshot().ready} onClick={()=>run(demo)}>Open Night shift</button>
       <span>Bass mix · 126 BPM · four bars · six local pads · Undo restores your project</span>
+    </div>
+    <div className="drawer-heading">
+      <button className="control" disabled={busy||!work.snapshot().ready} onClick={()=>run(async()=>{
+        if(studio.transport.running) throw Error('Stop playback before converting samples.')
+        const {file,manifest}=await manualExchange(work.doc)
+        download(file,manifest.title+' - manual.zip')
+        const count=manifest.samples.length,missing=manifest.rows.length-count
+        return count+' WAVs · '+(manifest.wavBytes/1048576).toFixed(2)+' MiB · '+missing+' rows without WAVs. See README.txt for assignments.'
+      })}>Export manual ZIP</button>
+      <span>Local project · edited sample WAVs, pad map and beat sheet. MIDI and preview rows are reference only. No upload.</span>
     </div>
     <p>Project bundles carry the pattern, instruments and original WAVs. JSON stores references only.
       Kits apply by pad, preserving notes and unmatched rows. No device changes.</p>
