@@ -1,5 +1,5 @@
 import { AudioStrip } from './ui/AudioStrip.tsx'
-import { StrictMode, useEffect, useState } from 'react'
+import { memo, StrictMode, useEffect, useState, useSyncExternalStore } from 'react'
 import { createRoot } from 'react-dom/client'
 import { MidiSession } from './midi/session.ts'
 import type { Group } from './midi/profile.ts'
@@ -10,7 +10,14 @@ import { Monitor } from './ui/Monitor.tsx'
 import { Icon } from './ui/Icon.tsx'
 import './style.css'
 
+import { Studio } from './sequencer/studio.ts'
+import { Sequencer } from './ui/Sequencer.tsx'
+
 const session = new MidiSession()
+const studio = new Studio(session)
+const Board = memo(Sequencer)
+void studio.workspace.restore()
+if (import.meta.hot) import.meta.hot.dispose(() => { studio.close(); session.disconnect() })
 
 function useMidi() {
   const [state, setState] = useState(() => session.snapshot())
@@ -23,15 +30,16 @@ function useMidi() {
         setState(session.snapshot())
       })
     })
-    const hide = () => { if (document.hidden) session.releaseAll() }
+    const hide = () => { if (document.hidden) { studio.background(); studio.workspace.checkpoint() } }
+    const leave = () => { studio.workspace.checkpoint(); studio.close(); session.disconnect() }
     window.addEventListener('blur', session.releaseAll)
-    window.addEventListener('pagehide', session.disconnect)
+    window.addEventListener('pagehide', leave)
     document.addEventListener('visibilitychange', hide)
     return () => {
       unsubscribe()
       cancelAnimationFrame(frame)
       window.removeEventListener('blur', session.releaseAll)
-      window.removeEventListener('pagehide', session.disconnect)
+      window.removeEventListener('pagehide', leave)
       document.removeEventListener('visibilitychange', hide)
       session.disconnect()
     }
@@ -43,9 +51,11 @@ function App() {
   const state = useMidi()
   const [guide, setGuide] = useState(false)
   const [group, setGroup] = useState<Group>('A')
-  const [channel, setChannel] = useState(1)
-  const [velocity, setVelocity] = useState(100)
-  const [numbers, setNumbers] = useState(false)
+  const work = studio.workspace
+  const {channel, velocity, numbers} = useSyncExternalStore(work.subscribe, work.snapshot).doc.prefs
+  const setChannel = (n:number) => work.edit(d=>{d.prefs.channel=n})
+  const setVelocity = (n:number) => work.edit(d=>{d.prefs.velocity=n})
+  const setNumbers = (value:boolean) => work.edit(d=>{d.prefs.numbers=value})
 
   return <main>
     <Connection state={state} session={session} openGuide={() => {
@@ -53,6 +63,8 @@ function App() {
       setGuide(true)
     }}/>
     <AudioStrip/>
+    <Board studio={studio} routes={state.input.name+'|'+state.output.name}/>
+    <div className="pads-title"><h2>Performance pads</h2><span>Channel and velocity · MIDI out</span></div>
     <section className="deck" aria-label="MIDI controls">
       <Display state={state} />
       <div className="dials">
